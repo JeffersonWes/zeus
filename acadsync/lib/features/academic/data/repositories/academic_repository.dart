@@ -1,0 +1,221 @@
+import 'package:dio/dio.dart';
+import '../../../../core/models/department_model.dart';
+import '../../../../core/models/section_model.dart';
+import '../../../../core/models/subject_model.dart';
+import '../datasources/academic_api_service.dart';
+
+class AcademicRepository {
+  final AcademicApiService _apiService;
+
+  AcademicRepository(this._apiService);
+
+  // Department Management
+  Future<List<Department>> getDepartments() async {
+    try {
+      return await _apiService.getDepartments();
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Department> getDepartmentById(String departmentId) async {
+    try {
+      return await _apiService.getDepartmentById(departmentId);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Department> createDepartment(Map<String, dynamic> departmentData) async {
+    try {
+      return await _apiService.createDepartment(departmentData);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Department> updateDepartment(String departmentId, Map<String, dynamic> departmentData) async {
+    try {
+      return await _apiService.updateDepartment(departmentId, departmentData);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<void> deleteDepartment(String departmentId) async {
+    try {
+      await _apiService.deleteDepartment(departmentId);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  // Section Management
+  Future<List<Section>> getSections({
+    String? departmentId,
+    String? year,
+    String? semester,
+  }) async {
+    try {
+      return await _apiService.getSections(
+        departmentId: departmentId,
+        year: year,
+        semester: semester,
+      );
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Section> getSectionById(String sectionId) async {
+    try {
+      return await _apiService.getSectionById(sectionId);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getSectionStudents(String sectionId) async {
+    try {
+      return await _apiService.getSectionStudents(sectionId);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Section> createSection(Map<String, dynamic> sectionData) async {
+    try {
+      return await _apiService.createSection(sectionData);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Section> updateSection(String sectionId, Map<String, dynamic> sectionData) async {
+    try {
+      return await _apiService.updateSection(sectionId, sectionData);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<void> deleteSection(String sectionId) async {
+    try {
+      await _apiService.deleteSection(sectionId);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  // Subject Management
+  Future<List<Subject>> getSubjects({
+    String? departmentId,
+    String? year,
+    String? semester,
+    String? type,
+  }) async {
+    try {
+      return await _apiService.getSubjects(
+        departmentId: departmentId,
+        year: year,
+        semester: semester,
+        type: type,
+      );
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Subject> getSubjectById(String subjectId) async {
+    try {
+      return await _apiService.getSubjectById(subjectId);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Subject> createSubject(Map<String, dynamic> subjectData) async {
+    try {
+      return await _apiService.createSubject(subjectData);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Subject> updateSubject(String subjectId, Map<String, dynamic> subjectData) async {
+    try {
+      return await _apiService.updateSubject(subjectId, subjectData);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<void> deleteSubject(String subjectId) async {
+    try {
+      await _apiService.deleteSubject(subjectId);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  // Statistics
+  Future<Map<String, dynamic>> getDepartmentStats(String departmentId) async {
+    try {
+      return await _apiService.getDepartmentStats(departmentId);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> getAllDepartmentStats() async {
+    try {
+      return await _apiService.getAllDepartmentStats();
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  String _handleDioError(DioException error) {
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return 'Connection timeout. Please check your internet connection.';
+      
+      case DioExceptionType.badResponse:
+        final statusCode = error.response?.statusCode;
+        final data = error.response?.data;
+        
+        switch (statusCode) {
+          case 400:
+            return data?['message'] ?? 'Invalid request. Please check your input.';
+          case 401:
+            return 'Unauthorized. Please login again.';
+          case 403:
+            return 'Access denied. You don\'t have permission to perform this action.';
+          case 404:
+            return 'Resource not found.';
+          case 409:
+            return data?['message'] ?? 'Conflict. Resource already exists.';
+          case 422:
+            return data?['message'] ?? 'Validation error. Please check your input.';
+          case 500:
+            return 'Server error. Please try again later.';
+          default:
+            return data?['message'] ?? 'An error occurred. Please try again.';
+        }
+      
+      case DioExceptionType.cancel:
+        return 'Request was cancelled.';
+      
+      case DioExceptionType.unknown:
+        if (error.error.toString().contains('SocketException')) {
+          return 'No internet connection. Please check your network.';
+        }
+        return 'An unexpected error occurred. Please try again.';
+      
+      default:
+        return 'An error occurred. Please try again.';
+    }
+  }
+}

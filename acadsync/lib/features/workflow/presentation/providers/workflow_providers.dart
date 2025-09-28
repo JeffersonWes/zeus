@@ -1,0 +1,259 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../../../core/models/substitution_model.dart';
+import '../../../../core/models/request_model.dart';
+import '../../data/datasources/workflow_api_service.dart';
+import '../../data/repositories/workflow_repository.dart';
+
+// API Service Provider
+final workflowApiServiceProvider = Provider<WorkflowApiService>((ref) {
+  return WorkflowApiService(DioClient.instance);
+});
+
+// Repository Provider
+final workflowRepositoryProvider = Provider<WorkflowRepository>((ref) {
+  final apiService = ref.watch(workflowApiServiceProvider);
+  return WorkflowRepository(apiService);
+});
+
+// Substitution Providers
+final substitutionsProvider = FutureProvider.family<List<Substitution>, SubstitutionFilters>((ref, filters) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getSubstitutions(
+    teacherId: filters.teacherId,
+    sectionId: filters.sectionId,
+    date: filters.date,
+    status: filters.status,
+    page: filters.page,
+    limit: filters.limit,
+  );
+});
+
+final todaySubstitutionsProvider = FutureProvider.family<List<Substitution>, TodaySubstitutionFilters>((ref, filters) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getTodaySubstitutions(
+    teacherId: filters.teacherId,
+    sectionId: filters.sectionId,
+  );
+});
+
+final mySubstitutionsProvider = FutureProvider.family<List<Substitution>, MySubstitutionFilters>((ref, filters) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getMySubstitutions(
+    type: filters.type,
+    status: filters.status,
+  );
+});
+
+final substitutionByIdProvider = FutureProvider.family<Substitution, String>((ref, substitutionId) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getSubstitutionById(substitutionId);
+});
+
+// Request Providers
+final allRequestsProvider = FutureProvider.family<List<Request>, RequestFilters>((ref, filters) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getAllRequests(
+    type: filters.type,
+    studentId: filters.studentId,
+    sectionId: filters.sectionId,
+    status: filters.status,
+    page: filters.page,
+    limit: filters.limit,
+  );
+});
+
+final myRequestsProvider = FutureProvider.family<List<Request>, MyRequestFilters>((ref, filters) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getMyRequests(
+    type: filters.type,
+    status: filters.status,
+  );
+});
+
+final pendingApprovalRequestsProvider = FutureProvider.family<List<Request>, String?>((ref, type) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getPendingApprovalRequests(type: type);
+});
+
+final requestByIdProvider = FutureProvider.family<Request, String>((ref, requestId) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getRequestById(requestId);
+});
+
+// Statistics Providers
+final requestStatsProvider = FutureProvider.family<Map<String, dynamic>, StatsFilters>((ref, filters) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getRequestStats(
+    type: filters.type,
+    period: filters.period,
+  );
+});
+
+final substitutionStatsProvider = FutureProvider.family<Map<String, dynamic>, String?>((ref, period) async {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return repository.getSubstitutionStats(period: period);
+});
+
+// Filter Classes
+class SubstitutionFilters {
+  final String? teacherId;
+  final String? sectionId;
+  final String? date;
+  final String? status;
+  final int? page;
+  final int? limit;
+
+  const SubstitutionFilters({
+    this.teacherId,
+    this.sectionId,
+    this.date,
+    this.status,
+    this.page,
+    this.limit,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SubstitutionFilters &&
+          runtimeType == other.runtimeType &&
+          teacherId == other.teacherId &&
+          sectionId == other.sectionId &&
+          date == other.date &&
+          status == other.status &&
+          page == other.page &&
+          limit == other.limit;
+
+  @override
+  int get hashCode =>
+      teacherId.hashCode ^
+      sectionId.hashCode ^
+      date.hashCode ^
+      status.hashCode ^
+      page.hashCode ^
+      limit.hashCode;
+}
+
+class TodaySubstitutionFilters {
+  final String? teacherId;
+  final String? sectionId;
+
+  const TodaySubstitutionFilters({
+    this.teacherId,
+    this.sectionId,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TodaySubstitutionFilters &&
+          runtimeType == other.runtimeType &&
+          teacherId == other.teacherId &&
+          sectionId == other.sectionId;
+
+  @override
+  int get hashCode => teacherId.hashCode ^ sectionId.hashCode;
+}
+
+class MySubstitutionFilters {
+  final String? type;
+  final String? status;
+
+  const MySubstitutionFilters({
+    this.type,
+    this.status,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MySubstitutionFilters &&
+          runtimeType == other.runtimeType &&
+          type == other.type &&
+          status == other.status;
+
+  @override
+  int get hashCode => type.hashCode ^ status.hashCode;
+}
+
+class RequestFilters {
+  final String? type;
+  final String? studentId;
+  final String? sectionId;
+  final String? status;
+  final int? page;
+  final int? limit;
+
+  const RequestFilters({
+    this.type,
+    this.studentId,
+    this.sectionId,
+    this.status,
+    this.page,
+    this.limit,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RequestFilters &&
+          runtimeType == other.runtimeType &&
+          type == other.type &&
+          studentId == other.studentId &&
+          sectionId == other.sectionId &&
+          status == other.status &&
+          page == other.page &&
+          limit == other.limit;
+
+  @override
+  int get hashCode =>
+      type.hashCode ^
+      studentId.hashCode ^
+      sectionId.hashCode ^
+      status.hashCode ^
+      page.hashCode ^
+      limit.hashCode;
+}
+
+class MyRequestFilters {
+  final String? type;
+  final String? status;
+
+  const MyRequestFilters({
+    this.type,
+    this.status,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MyRequestFilters &&
+          runtimeType == other.runtimeType &&
+          type == other.type &&
+          status == other.status;
+
+  @override
+  int get hashCode => type.hashCode ^ status.hashCode;
+}
+
+class StatsFilters {
+  final String? type;
+  final String? period;
+
+  const StatsFilters({
+    this.type,
+    this.period,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StatsFilters &&
+          runtimeType == other.runtimeType &&
+          type == other.type &&
+          period == other.period;
+
+  @override
+  int get hashCode => type.hashCode ^ period.hashCode;
+}

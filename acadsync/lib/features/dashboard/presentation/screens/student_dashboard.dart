@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../schedule/presentation/providers/schedule_providers.dart';
+import '../../../workflow/presentation/providers/workflow_providers.dart';
 import '../widgets/dashboard_card.dart';
 import '../widgets/schedule_card.dart';
 import '../widgets/quick_action_button.dart';
@@ -289,156 +291,288 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
   }
 
   Widget _buildTodaySchedule() {
-    // Mock schedule data
-    final scheduleItems = [
-      {'time': '09:00 - 10:00', 'subject': 'Mathematics', 'teacher': 'Dr. Smith', 'room': 'Room 101'},
-      {'time': '10:00 - 11:00', 'subject': 'Physics', 'teacher': 'Prof. Johnson', 'room': 'Lab 201'},
-      {'time': '11:30 - 12:30', 'subject': 'Chemistry', 'teacher': 'Dr. Brown', 'room': 'Lab 301'},
-      {'time': '14:00 - 15:00', 'subject': 'English', 'teacher': 'Ms. Davis', 'room': 'Room 205'},
-    ];
-
-    return Column(
-      children: scheduleItems.map((item) => ScheduleCard(
-        time: item['time']!,
-        subject: item['subject']!,
-        teacher: item['teacher']!,
-        room: item['room']!,
-      )).toList(),
-    );
-  }
-
-  Widget _buildActiveSubstitutions() {
-    // Mock substitution data
-    final substitutions = [
-      {
-        'period': '2nd Period',
-        'originalTeacher': 'Prof. Johnson',
-        'substituteTeacher': 'Dr. Wilson',
-        'subject': 'Physics',
-        'reason': 'Medical Leave'
-      },
-    ];
-
-    if (substitutions.isEmpty) {
+    final user = ref.watch(currentUserProvider);
+    final sectionId = user?.profile?.sectionId;
+    
+    if (sectionId == null) {
       return DashboardCard(
         child: Center(
-          child: Column(
-            children: [
-              Icon(
-                Icons.check_circle_outline,
-                size: 48,
-                color: Colors.green,
-              ),
-              const SizedBox(height: 8),
-              Text('No substitutions today'),
-            ],
-          ),
+          child: Text('Section information not available'),
         ),
       );
     }
 
-    return Column(
-      children: substitutions.map((sub) => DashboardCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    final todayScheduleAsync = ref.watch(todayScheduleProvider(
+      TodayScheduleFilters(sectionId: sectionId),
+    ));
+
+    return todayScheduleAsync.when(
+      data: (schedules) {
+        if (schedules.isEmpty) {
+          return DashboardCard(
+            child: Center(
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.free_breakfast,
+                    size: 48,
+                    color: Colors.green,
+                  ),
+                  const SizedBox(height: 8),
+                  Text('No classes today!'),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return Column(
+          children: schedules.map((schedule) => ScheduleCard(
+            time: '${schedule.startTime} - ${schedule.endTime}',
+            subject: '${schedule.subjectName} (${schedule.subjectCode})',
+            teacher: schedule.teacherName,
+            room: schedule.room,
+          )).toList(),
+        );
+      },
+      loading: () => DashboardCard(
+        child: Center(
+          child: CircularProgressIndicator(),
+        ),
+      ),
+      error: (error, stack) => DashboardCard(
+        child: Center(
+          child: Column(
+            children: [
+              Icon(Icons.error_outline, color: Colors.red),
+              const SizedBox(height: 8),
+              Text('Failed to load schedule'),
+              TextButton(
+                onPressed: () => ref.refresh(todayScheduleProvider(
+                  TodayScheduleFilters(sectionId: sectionId),
+                )),
+                child: Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveSubstitutions() {
+    final user = ref.watch(currentUserProvider);
+    final sectionId = user?.profile?.sectionId;
+    
+    if (sectionId == null) {
+      return DashboardCard(
+        child: Center(
+          child: Text('Section information not available'),
+        ),
+      );
+    }
+
+    final todaySubstitutionsAsync = ref.watch(todaySubstitutionsProvider(
+      TodaySubstitutionFilters(sectionId: sectionId),
+    ));
+
+    return todaySubstitutionsAsync.when(
+      data: (substitutions) {
+        if (substitutions.isEmpty) {
+          return DashboardCard(
+            child: Center(
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.check_circle_outline,
+                    size: 48,
+                    color: Colors.green,
+                  ),
+                  const SizedBox(height: 8),
+                  Text('No substitutions today'),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return Column(
+          children: substitutions.map((sub) => DashboardCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.swap_horiz, color: Colors.orange),
-                const SizedBox(width: 8),
+                Row(
+                  children: [
+                    Icon(Icons.swap_horiz, color: Colors.orange),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Period ${sub.period}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: sub.isApproved ? Colors.green.withValues(alpha: 0.1) : Colors.orange.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        sub.status.toUpperCase(),
+                        style: TextStyle(
+                          color: sub.isApproved ? Colors.green : Colors.orange,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text('${sub.subjectName} (${sub.subjectCode})'),
+                const SizedBox(height: 4),
+                Text('${sub.originalTeacherName} → ${sub.substituteTeacherName}'),
+                const SizedBox(height: 4),
                 Text(
-                  sub['period']!,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  'Reason: ${sub.reason}',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text('${sub['subject']} - ${sub['originalTeacher']} → ${sub['substituteTeacher']}'),
-            const SizedBox(height: 4),
-            Text(
-              'Reason: ${sub['reason']}',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 12,
-              ),
-            ),
-          ],
+          )).toList(),
+        );
+      },
+      loading: () => DashboardCard(
+        child: Center(
+          child: CircularProgressIndicator(),
         ),
-      )).toList(),
+      ),
+      error: (error, stack) => DashboardCard(
+        child: Center(
+          child: Column(
+            children: [
+              Icon(Icons.error_outline, color: Colors.red),
+              const SizedBox(height: 8),
+              Text('Failed to load substitutions'),
+              TextButton(
+                onPressed: () => ref.refresh(todaySubstitutionsProvider(
+                  TodaySubstitutionFilters(sectionId: sectionId),
+                )),
+                child: Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
   Widget _buildRequestStatus() {
-    // Mock request data
-    final requests = [
-      {
-        'type': 'Leave Request',
-        'date': '2024-01-15',
-        'status': 'Pending',
-        'icon': Icons.assignment,
-        'color': Colors.orange,
-      },
-      {
-        'type': 'On-Duty Request',
-        'date': '2024-01-10',
-        'status': 'Approved',
-        'icon': Icons.work,
-        'color': Colors.green,
-      },
-    ];
+    final myRequestsAsync = ref.watch(myRequestsProvider(
+      const MyRequestFilters(),
+    ));
 
-    return Column(
-      children: requests.map((request) => DashboardCard(
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: (request['color'] as Color).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                request['icon'] as IconData,
-                color: request['color'] as Color,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
+    return myRequestsAsync.when(
+      data: (requests) {
+        if (requests.isEmpty) {
+          return DashboardCard(
+            child: Center(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    request['type']! as String,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  Icon(
+                    Icons.assignment_outlined,
+                    size: 48,
+                    color: Colors.grey,
                   ),
-                  Text(
-                    'Date: ${request['date']}',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 12,
-                    ),
-                  ),
+                  const SizedBox(height: 8),
+                  Text('No requests yet'),
                 ],
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: _getStatusColor(request['status']! as String).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                request['status']! as String,
-                style: TextStyle(
-                  color: _getStatusColor(request['status']! as String),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+          );
+        }
+
+        // Show only the latest 3 requests
+        final recentRequests = requests.take(3).toList();
+
+        return Column(
+          children: recentRequests.map((request) => DashboardCard(
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: _getRequestTypeColor(request.type).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    _getRequestTypeIcon(request.type),
+                    color: _getRequestTypeColor(request.type),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        request.title,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        '${_formatDate(request.fromDate)} - ${_formatDate(request.toDate)}',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _getStatusColor(request.status).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    request.status.toUpperCase(),
+                    style: TextStyle(
+                      color: _getStatusColor(request.status),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          )).toList(),
+        );
+      },
+      loading: () => DashboardCard(
+        child: Center(
+          child: CircularProgressIndicator(),
         ),
-      )).toList(),
+      ),
+      error: (error, stack) => DashboardCard(
+        child: Center(
+          child: Column(
+            children: [
+              Icon(Icons.error_outline, color: Colors.red),
+              const SizedBox(height: 8),
+              Text('Failed to load requests'),
+              TextButton(
+                onPressed: () => ref.refresh(myRequestsProvider(
+                  const MyRequestFilters(),
+                )),
+                child: Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -550,5 +684,32 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
       default:
         return Icons.insert_drive_file;
     }
+  }
+
+  Color _getRequestTypeColor(String type) {
+    switch (type.toLowerCase()) {
+      case 'leave':
+        return Colors.blue;
+      case 'onduty':
+        return Colors.green;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  IconData _getRequestTypeIcon(String type) {
+    switch (type.toLowerCase()) {
+      case 'leave':
+        return Icons.assignment;
+      case 'onduty':
+        return Icons.work;
+      default:
+        return Icons.assignment_outlined;
+    }
+  }
+
+  String _formatDate(DateTime date) {
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${date.day} ${months[date.month - 1]}';
   }
 }
