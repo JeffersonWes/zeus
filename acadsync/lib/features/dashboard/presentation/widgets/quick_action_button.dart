@@ -14,19 +14,17 @@ class QuickActionButton extends StatelessWidget {
     required this.color,
     required this.onTap,
   });
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     
     return Material(
-      color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(AppConstants.borderRadius),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppConstants.borderRadius),
         child: Container(
-          padding: const EdgeInsets.all(16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

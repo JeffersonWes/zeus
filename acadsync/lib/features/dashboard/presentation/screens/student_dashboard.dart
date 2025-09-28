@@ -122,7 +122,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                 gradient: LinearGradient(
                   colors: [
                     theme.colorScheme.primary,
-                    theme.colorScheme.primary.withOpacity(0.8),
+                    theme.colorScheme.primary.withValues(alpha: 0.8),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -143,7 +143,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                   Text(
                     '${user?.profile?.sectionName ?? 'Section'} • ${user?.profile?.departmentName ?? 'Department'}',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onPrimary.withOpacity(0.9),
+                      color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -394,7 +394,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: (request['color'] as Color).withOpacity(0.1),
+                color: (request['color'] as Color).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
@@ -408,7 +408,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    request['type']!,
+                    request['type']! as String,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
@@ -424,13 +424,13 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: _getStatusColor(request['status']!).withOpacity(0.1),
+                color: _getStatusColor(request['status']! as String).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                request['status']!,
+                request['status']! as String,
                 style: TextStyle(
-                  color: _getStatusColor(request['status']!),
+                  color: _getStatusColor(request['status']! as String),
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -456,11 +456,11 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: Colors.blue.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
-                _getFileIcon(file['name']!),
+                _getFileIcon(file['name']! as String),
                 color: Colors.blue,
               ),
             ),
@@ -470,7 +470,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    file['name']!,
+                    file['name']! as String,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
@@ -484,7 +484,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
               ),
             ),
             Text(
-              file['date']!,
+              file['date']! as String,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,

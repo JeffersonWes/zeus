@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import '../../../../core/models/auth_models.dart';
+import '../../../../core/models/user_model.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../data/datasources/auth_api_service.dart';
 import '../../data/repositories/auth_repository.dart';

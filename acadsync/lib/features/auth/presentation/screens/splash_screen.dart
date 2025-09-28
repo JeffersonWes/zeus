@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/models/auth_models.dart';
 import '../providers/auth_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -160,7 +160,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
+                                  color: Colors.black.withValues(alpha: 0.2),
                                   blurRadius: 20,
                                   offset: const Offset(0, 10),
                                 ),
@@ -197,7 +197,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             Text(
                               AppConstants.appDescription,
                               style: theme.textTheme.bodyLarge?.copyWith(
-                                color: theme.colorScheme.onPrimary.withOpacity(0.8),
+                                color: theme.colorScheme.onPrimary.withValues(alpha: 0.8),
                                 letterSpacing: 1,
                               ),
                               textAlign: TextAlign.center,
@@ -225,7 +225,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       Text(
                         'Initializing...',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onPrimary.withOpacity(0.7),
+                          color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
                         ),
                       ),
                     ],
@@ -243,7 +243,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         child: Text(
                           authState.errorMessage ?? 'An error occurred',
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onPrimary.withOpacity(0.9),
+                            color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -269,7 +269,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               child: Text(
                 'Version ${AppConstants.appVersion}',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onPrimary.withOpacity(0.6),
+                  color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
                 ),
               ),
             ),

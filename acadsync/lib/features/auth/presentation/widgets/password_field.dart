@@ -49,7 +49,8 @@ class _PasswordFieldState extends ConsumerState<PasswordField> {
   void _validatePassword() {
     final authNotifier = ref.read(authProvider.notifier);
     setState(() {
-      _passwordValidation = authNotifier.validatePassword(widget.controller.text);
+      _passwordValidation =
+          authNotifier.validatePassword(widget.controller.text);
     });
   }
 
@@ -90,9 +91,10 @@ class _PasswordFieldState extends ConsumerState<PasswordField> {
             ),
           ),
         ),
-        
+
         // Password Strength Indicator
-        if (widget.showStrengthIndicator && widget.controller.text.isNotEmpty) ...[
+        if (widget.showStrengthIndicator &&
+            widget.controller.text.isNotEmpty) ...[
           const SizedBox(height: 12),
           _buildPasswordStrengthIndicator(theme),
         ],
@@ -101,85 +103,99 @@ class _PasswordFieldState extends ConsumerState<PasswordField> {
   }
 
   Widget _buildPasswordStrengthIndicator(ThemeData theme) {
-    final validCount = _passwordValidation.values.where((v) => v).length;
-    final strength = validCount / _passwordValidation.length;
-    
-    Color strengthColor;
-    String strengthText;
-    
-    if (strength < 0.3) {
-      strengthColor = Colors.red;
-      strengthText = 'Weak';
-    } else if (strength < 0.7) {
-      strengthColor = Colors.orange;
-      strengthText = 'Medium';
-    } else {
-      strengthColor = Colors.green;
-      strengthText = 'Strong';
-    }
+  final validCount = _passwordValidation.values.where((v) => v).length;
+  final strength = _passwordValidation.isEmpty
+      ? 0.0
+      : validCount / _passwordValidation.length;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Strength Bar
-        Row(
-          children: [
-            Expanded(
-              child: LinearProgressIndicator(
-                value: strength,
-                backgroundColor: theme.colorScheme.surfaceVariant,
-                valueColor: AlwaysStoppedAnimation<Color>(strengthColor),
-                minHeight: 4,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              strengthText,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: strengthColor,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-        
-        const SizedBox(height: 8),
-        
-        // Requirements List
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            _buildRequirement(
-              'At least 8 characters',
-              _passwordValidation['minLength'] ?? false,
-              theme,
-            ),
-            _buildRequirement(
-              'Uppercase letter',
-              _passwordValidation['hasUppercase'] ?? false,
-              theme,
-            ),
-            _buildRequirement(
-              'Lowercase letter',
-              _passwordValidation['hasLowercase'] ?? false,
-              theme,
-            ),
-            _buildRequirement(
-              'Number',
-              _passwordValidation['hasDigits'] ?? false,
-              theme,
-            ),
-            _buildRequirement(
-              'Special character',
-              _passwordValidation['hasSpecialChars'] ?? false,
-              theme,
-            ),
-          ],
-        ),
-      ],
-    );
+  Color strengthColor;
+  String strengthText;
+
+  if (strength < 0.3) {
+    strengthColor = Colors.red;
+    strengthText = 'Weak';
+  } else if (strength < 0.7) {
+    strengthColor = Colors.orange;
+    strengthText = 'Medium';
+  } else {
+    strengthColor = Colors.green;
+    strengthText = 'Strong';
   }
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          Expanded(
+            child: TweenAnimationBuilder<double>(
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeInOut,
+              tween: Tween<double>(
+                begin: 0.0,
+                end: strength,
+              ),
+              builder: (context, value, child) {
+                return LinearProgressIndicator(
+                  value: value,
+                  backgroundColor:
+                      theme.colorScheme.surfaceContainerHighest.withAlpha(76),
+                  valueColor: AlwaysStoppedAnimation<Color>(strengthColor),
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(8),
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 300),
+            style: theme.textTheme.bodySmall?.copyWith(
+                  color: strengthColor,
+                  fontWeight: FontWeight.w600,
+                ) ??
+                TextStyle(color: strengthColor),
+            child: Text(strengthText),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
+
+      // Requirements List
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          _buildRequirement(
+            'At least 8 characters',
+            _passwordValidation['minLength'] ?? false,
+            theme,
+          ),
+          _buildRequirement(
+            'Uppercase letter',
+            _passwordValidation['hasUppercase'] ?? false,
+            theme,
+          ),
+          _buildRequirement(
+            'Lowercase letter',
+            _passwordValidation['hasLowercase'] ?? false,
+            theme,
+          ),
+          _buildRequirement(
+            'Number',
+            _passwordValidation['hasDigits'] ?? false,
+            theme,
+          ),
+          _buildRequirement(
+            'Special character',
+            _passwordValidation['hasSpecialChars'] ?? false,
+            theme,
+          ),
+        ],
+      ),
+    ],
+  );
+}
 
   Widget _buildRequirement(String text, bool isValid, ThemeData theme) {
     return Row(

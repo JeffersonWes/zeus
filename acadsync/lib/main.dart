@@ -85,8 +85,9 @@ class AcadSyncApp extends ConsumerWidget {
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(
-              MediaQuery.of(context).textScaleFactor.clamp(0.8, 1.2),
+            textScaler: MediaQuery.of(context).textScaler.clamp(
+              minScaleFactor: 0.8,
+              maxScaleFactor: 1.2,
             ),
           ),
           child: child ?? const SizedBox.shrink(),
@@ -107,7 +108,7 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   }
 
   void _loadThemeMode() async {
-    final themeIndex = await StorageService.getInt(AppConstants.themeKey) ?? 0;
+    final themeIndex = StorageService.getInt(AppConstants.themeKey) ?? 0;
     state = ThemeMode.values[themeIndex];
   }
 
