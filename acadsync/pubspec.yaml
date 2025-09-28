@@ -1,0 +1,100 @@
+name: acadsync
+description: "AcadSync - Academic Management System for Educational Institutions"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI & Icons
+  cupertino_icons: ^1.0.8
+  material_color_utilities: ^0.11.1
+  
+  # State Management
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+  
+  # Networking & API
+  dio: ^5.4.3+1
+  retrofit: ^4.1.0
+  json_annotation: ^4.9.0
+  web_socket_channel: ^2.4.5
+  
+  # Authentication & Security
+  flutter_secure_storage: ^9.2.2
+  local_auth: ^2.2.0
+  crypto: ^3.0.3
+  
+  # Local Storage & Caching
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  sqflite: ^2.3.3+1
+  path_provider: ^2.1.3
+  
+  # File Management & Images
+  cached_network_image: ^3.3.1
+  image_picker: ^1.1.2
+  file_picker: ^8.0.6
+  path: ^1.9.0
+  mime: ^1.0.5
+  
+  # UI Components & Utils
+  go_router: ^14.2.0
+  flutter_svg: ^2.0.10+1
+  shimmer: ^3.0.0
+  pull_to_refresh: ^2.0.0
+  flutter_staggered_grid_view: ^0.7.0
+  
+  # Date & Time
+  intl: ^0.19.0
+  timeago: ^3.6.1
+  
+  # Permissions & Device
+  permission_handler: ^11.3.1
+  device_info_plus: ^10.1.0
+  connectivity_plus: ^6.0.3
+  
+  # Notifications
+  flutter_local_notifications: ^17.2.1+2
+  
+  # Utils
+  uuid: ^4.4.0
+  logger: ^2.3.0
+  equatable: ^2.0.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  
+  # Code Generation
+  build_runner: ^2.4.9
+  riverpod_generator: ^2.4.0
+  retrofit_generator: ^8.1.0
+  json_serializable: ^6.8.0
+  hive_generator: ^2.0.1
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/animations/
+  
+  # Fonts are optional - uncomment when font files are available
+  # fonts:
+  #   - family: Inter
+  #     fonts:
+  #       - asset: assets/fonts/Inter-Regular.ttf
+  #       - asset: assets/fonts/Inter-Medium.ttf
+  #         weight: 500
+  #       - asset: assets/fonts/Inter-SemiBold.ttf
+  #         weight: 600
+  #       - asset: assets/fonts/Inter-Bold.ttf
+  #         weight: 700

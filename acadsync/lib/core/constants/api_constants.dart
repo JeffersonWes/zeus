@@ -1,0 +1,65 @@
+class ApiConstants {
+  // Base URLs
+  static const String baseUrlDev = 'http://localhost:8080';
+  static const String baseUrlProd = 'https://your-domain.com';
+  static const String wsUrlDev = 'ws://localhost:8080/ws';
+  static const String wsUrlProd = 'wss://your-domain.com/ws';
+  
+  // API Version
+  static const String apiVersion = '/api/v1';
+  
+  // Authentication Endpoints
+  static const String login = '$apiVersion/auth/login';
+  static const String register = '$apiVersion/auth/register';
+  static const String refresh = '$apiVersion/auth/refresh';
+  static const String me = '$apiVersion/auth/me';
+  static const String logout = '$apiVersion/auth/logout';
+  
+  // User Management
+  static const String users = '$apiVersion/users';
+  static const String profile = '$apiVersion/users/profile';
+  
+  // Academic Management
+  static const String departments = '$apiVersion/departments';
+  static const String sections = '$apiVersion/sections';
+  static const String subjects = '$apiVersion/subjects';
+  static const String timetable = '$apiVersion/timetable';
+  static const String schedule = '$apiVersion/schedule';
+  
+  // Workflow Management
+  static const String substitutions = '$apiVersion/substitutions';
+  static const String onDutyRequests = '$apiVersion/on-duty-requests';
+  static const String leaveRequests = '$apiVersion/leave-requests';
+  
+  // File Management
+  static const String files = '$apiVersion/files';
+  static const String uploadUrl = '$apiVersion/files/upload-url';
+  static const String downloadUrl = '$apiVersion/files/download';
+  
+  // Notifications
+  static const String notifications = '$apiVersion/notifications';
+  
+  // WebSocket Events
+  static const String wsSubstitutionUpdate = 'substitution_update';
+  static const String wsRequestUpdate = 'request_update';
+  static const String wsScheduleUpdate = 'schedule_update';
+  static const String wsNotification = 'notification';
+  
+  // Headers
+  static const String authHeader = 'Authorization';
+  static const String contentType = 'Content-Type';
+  static const String applicationJson = 'application/json';
+  
+  // Token Configuration
+  static const int accessTokenExpiryMinutes = 15;
+  static const int refreshTokenExpiryDays = 7;
+  
+  // Request Limits
+  static const int maxFileSize = 10 * 1024 * 1024; // 10MB
+  static const int maxDailyOnDutyRequests = 3;
+  static const int requestTimeoutSeconds = 30;
+  
+  // Pagination
+  static const int defaultPageSize = 20;
+  static const int maxPageSize = 100;
+}
