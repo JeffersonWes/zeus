@@ -32,10 +32,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   // Initialize authentication state
   Future<void> _initializeAuth() async {
+    debugPrint('Auth: Initializing authentication...');
     state = state.copyWith(status: AuthStatus.loading);
     
     try {
       final authState = await _repository.autoLogin();
+      debugPrint('Auth: Auto-login result: ${authState.status}, user: ${authState.user?.name}');
       state = authState;
     } catch (e) {
       debugPrint('Auth initialization error: $e');
@@ -74,6 +76,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
       final response = await _repository.login(request);
 
+      debugPrint('Login successful: ${response.user.name} (${response.user.role})');
+      
       state = state.copyWith(
         status: AuthStatus.authenticated,
         user: response.user,
@@ -81,6 +85,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
         refreshToken: response.refreshToken,
         errorMessage: null,
       );
+      
+      debugPrint('Auth state updated: ${state.status}, user: ${state.user?.name}');
     } catch (e) {
       state = state.copyWith(
         status: AuthStatus.error,

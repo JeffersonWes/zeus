@@ -9,13 +9,17 @@ part of 'user_model.dart';
 User _$UserFromJson(Map<String, dynamic> json) => User(
       id: json['id'] as String,
       email: json['email'] as String,
-      name: json['name'] as String,
+      name: json['full_name'] as String,
       role: json['role'] as String,
       profilePicture: json['profilePicture'] as String?,
       phone: json['phone'] as String?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      updatedAt: DateTime.parse(json['updatedAt'] as String),
-      isActive: json['isActive'] as bool,
+      createdAt: json['createdAt'] == null
+          ? null
+          : DateTime.parse(json['createdAt'] as String),
+      updatedAt: json['updatedAt'] == null
+          ? null
+          : DateTime.parse(json['updatedAt'] as String),
+      isActive: json['isActive'] as bool?,
       profile: json['profile'] == null
           ? null
           : UserProfile.fromJson(json['profile'] as Map<String, dynamic>),
@@ -24,12 +28,12 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'id': instance.id,
       'email': instance.email,
-      'name': instance.name,
+      'full_name': instance.name,
       'role': instance.role,
       'profilePicture': instance.profilePicture,
       'phone': instance.phone,
-      'createdAt': instance.createdAt.toIso8601String(),
-      'updatedAt': instance.updatedAt.toIso8601String(),
+      'createdAt': instance.createdAt?.toIso8601String(),
+      'updatedAt': instance.updatedAt?.toIso8601String(),
       'isActive': instance.isActive,
       'profile': instance.profile,
     };

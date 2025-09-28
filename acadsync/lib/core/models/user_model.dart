@@ -7,13 +7,14 @@ part 'user_model.g.dart';
 class User extends Equatable {
   final String id;
   final String email;
+  @JsonKey(name: 'full_name')
   final String name;
   final String role;
   final String? profilePicture;
   final String? phone;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  final bool isActive;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final bool? isActive;
   final UserProfile? profile;
 
   const User({
@@ -23,9 +24,9 @@ class User extends Equatable {
     required this.role,
     this.profilePicture,
     this.phone,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.isActive,
+    this.createdAt,
+    this.updatedAt,
+    this.isActive,
     this.profile,
   });
 

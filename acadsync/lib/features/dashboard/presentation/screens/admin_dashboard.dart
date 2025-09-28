@@ -20,7 +20,9 @@ class AdminDashboard extends ConsumerWidget {
               radius: 16,
               backgroundColor: theme.colorScheme.primary,
               child: Text(
-                user?.name?.substring(0, 1).toUpperCase() ?? 'A',
+                user?.name?.isNotEmpty == true 
+                    ? user!.name.substring(0, 1).toUpperCase() 
+                    : 'A',
                 style: TextStyle(
                   color: theme.colorScheme.onPrimary,
                   fontSize: 14,

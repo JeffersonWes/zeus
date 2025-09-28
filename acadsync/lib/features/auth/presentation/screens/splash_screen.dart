@@ -19,12 +19,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   late Animation<double> _logoAnimation;
   late Animation<double> _textAnimation;
   late Animation<Offset> _slideAnimation;
+  ProviderSubscription<AuthState>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
     _initializeAnimations();
-    _checkAuthenticationStatus();
+    _setupAuthListener();
   }
 
   void _initializeAnimations() {
@@ -65,32 +66,50 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     // Start animations
     _logoController.forward();
     Future.delayed(const Duration(milliseconds: 300), () {
-      _textController.forward();
-    });
-  }
-
-  void _checkAuthenticationStatus() {
-    // Listen to auth state changes
-    ref.listen<AuthState>(authProvider, (previous, next) {
       if (mounted) {
-        _handleAuthStateChange(next);
+        _textController.forward();
       }
     });
   }
 
+  void _setupAuthListener() {
+    final initialState = ref.read(authProvider);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _handleAuthStateChange(initialState);
+      }
+    });
+
+    _authSubscription = ref.listenManual<AuthState>(
+      authProvider,
+      (previous, next) {
+        if (mounted) {
+          _handleAuthStateChange(next);
+        }
+      },
+    );
+  }
+
   void _handleAuthStateChange(AuthState authState) {
+    debugPrint('Splash: Auth state changed to ${authState.status}, user: ${authState.user?.name}');
+    
     switch (authState.status) {
       case AuthStatus.authenticated:
+        debugPrint('Splash: Navigating to dashboard for role: ${authState.user?.role}');
         _navigateToDashboard(authState.user?.role);
         break;
       case AuthStatus.unauthenticated:
+        debugPrint('Splash: Navigating to login');
         _navigateToLogin();
         break;
       case AuthStatus.error:
+        debugPrint('Splash: Error state, navigating to login: ${authState.errorMessage}');
         _navigateToLogin();
         break;
       case AuthStatus.loading:
       case AuthStatus.initial:
+        debugPrint('Splash: Staying on splash screen');
         // Stay on splash screen
         break;
     }
@@ -126,6 +145,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   void dispose() {
+    _authSubscription?.close();
     _logoController.dispose();
     _textController.dispose();
     super.dispose();

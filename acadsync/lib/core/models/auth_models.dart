@@ -27,6 +27,7 @@ class LoginRequest extends Equatable {
 class RegisterRequest extends Equatable {
   final String email;
   final String password;
+  @JsonKey(name: 'full_name')
   final String name;
   final String role;
   final String? phone;
@@ -66,16 +67,18 @@ class RegisterRequest extends Equatable {
 
 @JsonSerializable()
 class AuthResponse extends Equatable {
+  @JsonKey(name: 'token')
   final String accessToken;
+  @JsonKey(name: 'refresh_token')
   final String refreshToken;
   final User user;
-  final DateTime expiresAt;
+  final DateTime? expiresAt;
 
   const AuthResponse({
     required this.accessToken,
     required this.refreshToken,
     required this.user,
-    required this.expiresAt,
+    this.expiresAt,
   });
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) => _$AuthResponseFromJson(json);

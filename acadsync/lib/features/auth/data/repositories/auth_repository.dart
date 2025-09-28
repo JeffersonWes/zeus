@@ -20,6 +20,9 @@ class AuthRepository {
     try {
       final response = await _apiService.login(request);
       
+      debugPrint('Login API response - User: ${response.user.toJson()}');
+      debugPrint('Login API response - Tokens: ${response.accessToken.substring(0, 20)}..., ${response.refreshToken.substring(0, 20)}...');
+      
       // Save tokens securely
       await StorageService.saveTokens(
         accessToken: response.accessToken,
@@ -32,6 +35,10 @@ class AuthRepository {
       return response;
     } on DioException catch (e) {
       throw _handleDioError(e);
+    } catch (e, stackTrace) {
+      debugPrint('Login parsing error: $e');
+      debugPrint('Stack trace: $stackTrace');
+      throw Exception('Failed to parse login response: $e');
     }
   }
 
@@ -125,12 +132,18 @@ class AuthRepository {
   // Get cached user data
   Future<User?> getCachedUser() async {
     final userData = await StorageService.getUserSession();
-    if (userData == null) return null;
+    if (userData == null) {
+      debugPrint('No cached user data found');
+      return null;
+    }
     
     try {
+      debugPrint('Cached user data: $userData');
       return User.fromJson(userData);
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('Error parsing cached user data: $e');
+      debugPrint('Stack trace: $stackTrace');
+      debugPrint('Raw user data: $userData');
       return null;
     }
   }
