@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/gcs_service.dart';
 import '../../../../core/services/download_manager.dart';
+import '../../../../core/services/file_opener_service.dart';
 import '../../../../core/widgets/download_progress_dialog.dart';
 import '../providers/file_providers.dart';
 
@@ -376,8 +377,16 @@ class FileDetailScreen extends ConsumerWidget {
             content: Text('File downloaded to: $savePath'),
             action: SnackBarAction(
               label: 'Open',
-              onPressed: () {
-                // TODO: Open file with default app
+              onPressed: () async {
+                final success = await FileOpenerService.openFile(savePath);
+                if (!success && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Unable to open file'),
+                      backgroundColor: Colors.orange,
+                    ),
+                  );
+                }
               },
             ),
           ),

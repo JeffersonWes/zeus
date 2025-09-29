@@ -23,14 +23,10 @@ import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/workflow/presentation/screens/create_request_screen.dart'
     show CreateRequestScreen;
 import '../../features/workflow/presentation/screens/create_substitution_screen.dart';
-import '../../features/workflow/presentation/screens/request_detail_screen.dart';
-import '../../features/workflow/presentation/screens/substitution_detail_screen.dart';
 import '../../features/workflow/presentation/screens/teacher_requests_management_screen.dart';
 import '../../features/teacher/presentation/screens/teacher_classes_screen.dart';
 import '../../features/teacher/presentation/screens/teacher_substitutions_screen.dart';
 import '../../features/teacher/presentation/screens/teacher_files_screen.dart';
-import '../../features/files/presentation/screens/file_detail_screen.dart';
-import '../../features/files/presentation/screens/upload_file_screen.dart' show UploadFileScreen;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
