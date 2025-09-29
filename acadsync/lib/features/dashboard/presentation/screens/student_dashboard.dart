@@ -5,10 +5,15 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../schedule/presentation/providers/schedule_providers.dart';
 import '../../../workflow/presentation/providers/workflow_providers.dart';
+import '../../data/providers/student_dashboard_providers.dart';
 import '../widgets/dashboard_card.dart';
 import '../widgets/schedule_card.dart';
 import '../widgets/quick_action_button.dart';
 import '../widgets/notification_badge.dart';
+import 'student_files_screen.dart';
+import 'student_requests_screen.dart';
+import 'student_schedule_screen.dart';
+import 'student_substitutions_screen.dart';
 
 class StudentDashboard extends ConsumerStatefulWidget {
   const StudentDashboard({super.key});
@@ -26,48 +31,59 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
     final user = ref.watch(currentUserProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Good ${_getGreeting()}!',
-              style: theme.textTheme.titleMedium,
-            ),
-            Text(
-              user?.name ?? 'Student',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+      appBar: _selectedIndex == 0
+          ? AppBar(
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Good ${_getGreeting()}!',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Text(
+                    user?.name ?? 'Student',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-        actions: [
-          NotificationBadge(
-            count: 3, // Mock notification count
-            onTap: () {
-              // TODO: Navigate to notifications
-            },
-          ),
-          IconButton(
-            icon: CircleAvatar(
-              radius: 16,
-              backgroundColor: theme.colorScheme.primary,
-              child: Text(
-                user?.name.substring(0, 1).toUpperCase() ?? 'S',
-                style: TextStyle(
-                  color: theme.colorScheme.onPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
+              actions: [
+                NotificationBadge(
+                  count: 3, // Mock notification count
+                  onTap: () {
+                    // TODO: Navigate to notifications
+                  },
                 ),
-              ),
-            ),
-            onPressed: () => context.go('/profile'),
-          ),
-          const SizedBox(width: 8),
+                IconButton(
+                  icon: CircleAvatar(
+                    radius: 16,
+                    backgroundColor: theme.colorScheme.primary,
+                    child: Text(
+                      user?.name.substring(0, 1).toUpperCase() ?? 'S',
+                      style: TextStyle(
+                        color: theme.colorScheme.onPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  onPressed: () => context.go('/profile'),
+                ),
+                const SizedBox(width: 8),
+              ],
+            )
+          : null,
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          _buildDashboard(),
+          const StudentScheduleScreen(),
+          const StudentSubstitutionsScreen(),
+          const StudentRequestsScreen(),
+          const StudentFilesScreen(),
         ],
       ),
-      body: _selectedIndex == 0 ? _buildDashboard() : _buildOtherPages(),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: _selectedIndex,
@@ -577,64 +593,95 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
   }
 
   Widget _buildRecentFiles() {
-    // Mock file data
-    final files = [
-      {'name': 'Assignment 1.pdf', 'subject': 'Mathematics', 'date': '2024-01-12', 'size': '2.5 MB'},
-      {'name': 'Lab Report.docx', 'subject': 'Physics', 'date': '2024-01-10', 'size': '1.8 MB'},
-    ];
+    final recentFilesAsync = ref.watch(studentRecentFilesProvider);
 
-    return Column(
-      children: files.map((file) => DashboardCard(
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.blue.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                _getFileIcon(file['name']!),
-                color: Colors.blue,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
+    return recentFilesAsync.when(
+      data: (files) {
+        if (files.isEmpty) {
+          return DashboardCard(
+            child: Center(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    file['name']!,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                children: const [
+                  Icon(
+                    Icons.folder_open,
+                    size: 48,
+                    color: Colors.blueGrey,
                   ),
-                  Text(
-                    '${file['subject']} • ${file['size']}',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 12,
-                    ),
-                  ),
+                  SizedBox(height: 8),
+                  Text('No files available yet'),
                 ],
               ),
             ),
-            Text(
-              file['date']!,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
-      )).toList(),
-    );
-  }
+          );
+        }
 
-  Widget _buildOtherPages() {
-    return Center(
-      child: Text(
-        'Page ${_selectedIndex + 1} - Coming Soon',
-        style: Theme.of(context).textTheme.headlineMedium,
+        final recentFiles = files.take(3).toList();
+
+        return Column(
+          children: recentFiles.map((file) => DashboardCard(
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    _getFileIcon(file.name),
+                    color: Colors.blue,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        file.originalName,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        '${file.type} • ${file.formattedSize}',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  _formatDate(file.createdAt),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          )).toList(),
+        );
+      },
+      loading: () => DashboardCard(
+        child: Center(
+          child: CircularProgressIndicator(),
+        ),
+      ),
+      error: (error, stack) => DashboardCard(
+        child: Center(
+          child: Column(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.red),
+              const SizedBox(height: 8),
+              const Text('Failed to load files'),
+              TextButton(
+                onPressed: () => ref.refresh(studentRecentFilesProvider),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

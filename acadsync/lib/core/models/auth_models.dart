@@ -31,10 +31,15 @@ class RegisterRequest extends Equatable {
   final String name;
   final String role;
   final String? phone;
+  @JsonKey(name: 'department_id')
   final String? departmentId;
+  @JsonKey(name: 'section_id')
   final String? sectionId;
+  @JsonKey(name: 'employee_id')
   final String? employeeId;
+  @JsonKey(name: 'student_id')
   final String? studentId;
+  final int? year;
 
   const RegisterRequest({
     required this.email,
@@ -46,6 +51,7 @@ class RegisterRequest extends Equatable {
     this.sectionId,
     this.employeeId,
     this.studentId,
+    this.year,
   });
 
   factory RegisterRequest.fromJson(Map<String, dynamic> json) => _$RegisterRequestFromJson(json);
@@ -62,6 +68,7 @@ class RegisterRequest extends Equatable {
         sectionId,
         employeeId,
         studentId,
+        year,
       ];
 }
 

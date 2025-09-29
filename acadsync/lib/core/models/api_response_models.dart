@@ -2,7 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'api_response_models.g.dart';
 
-/// Generic response wrapper for Map<String, dynamic> responses
+/// Generic response wrapper for `Map<String, dynamic>` responses
 @JsonSerializable()
 class MapResponse {
   final Map<String, dynamic> data;
@@ -15,7 +15,7 @@ class MapResponse {
   Map<String, dynamic> toJson() => data;
 }
 
-/// Generic response wrapper for List<Map<String, dynamic>> responses
+/// Generic response wrapper for `List<Map<String, dynamic>>` responses
 @JsonSerializable()
 class ListMapResponse {
   final List<Map<String, dynamic>> data;

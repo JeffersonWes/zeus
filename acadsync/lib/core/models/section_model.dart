@@ -7,25 +7,32 @@ part 'section_model.g.dart';
 class Section extends Equatable {
   final String id;
   final String name;
+  @JsonKey(name: 'department_id')
   final String departmentId;
-  final String departmentName;
-  final String year;
-  final String semester;
+  final String? departmentName;
+  final int year;
+  final String? semester;
+  @JsonKey(name: 'tutor_id')
   final String? tutorId;
   final String? tutorName;
   final int totalStudents;
   final int maxCapacity;
+  @JsonKey(name: 'is_active')
   final bool isActive;
+  @JsonKey(name: 'created_at')
   final DateTime? createdAt;
+  @JsonKey(name: 'updated_at')
   final DateTime? updatedAt;
+  @JsonKey(name: 'is_deleted')
+  final bool isDeleted;
 
   const Section({
     required this.id,
     required this.name,
     required this.departmentId,
-    required this.departmentName,
+    this.departmentName,
     required this.year,
-    required this.semester,
+    this.semester,
     this.tutorId,
     this.tutorName,
     this.totalStudents = 0,
@@ -33,6 +40,7 @@ class Section extends Equatable {
     this.isActive = true,
     this.createdAt,
     this.updatedAt,
+    this.isDeleted = false,
   });
 
   factory Section.fromJson(Map<String, dynamic> json) => _$SectionFromJson(json);
@@ -43,7 +51,7 @@ class Section extends Equatable {
     String? name,
     String? departmentId,
     String? departmentName,
-    String? year,
+    int? year,
     String? semester,
     String? tutorId,
     String? tutorName,
@@ -52,6 +60,7 @@ class Section extends Equatable {
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool? isDeleted,
   }) {
     return Section(
       id: id ?? this.id,
@@ -67,6 +76,7 @@ class Section extends Equatable {
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
     );
   }
 
@@ -85,5 +95,6 @@ class Section extends Equatable {
         isActive,
         createdAt,
         updatedAt,
+        isDeleted,
       ];
 }

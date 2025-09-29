@@ -7,21 +7,27 @@ part 'department_model.g.dart';
 class Department extends Equatable {
   final String id;
   final String name;
-  final String code;
+  final String? code;
   final String? description;
+  @JsonKey(name: 'hod_id')
   final String? hodId;
   final String? hodName;
   final int totalSections;
   final int totalStudents;
   final int totalTeachers;
+  @JsonKey(name: 'is_active')
   final bool isActive;
+  @JsonKey(name: 'created_at')
   final DateTime? createdAt;
+  @JsonKey(name: 'updated_at')
   final DateTime? updatedAt;
+  @JsonKey(name: 'is_deleted')
+  final bool isDeleted;
 
   const Department({
     required this.id,
     required this.name,
-    required this.code,
+    this.code,
     this.description,
     this.hodId,
     this.hodName,
@@ -31,9 +37,11 @@ class Department extends Equatable {
     this.isActive = true,
     this.createdAt,
     this.updatedAt,
+    this.isDeleted = false,
   });
 
-  factory Department.fromJson(Map<String, dynamic> json) => _$DepartmentFromJson(json);
+  factory Department.fromJson(Map<String, dynamic> json) =>
+      _$DepartmentFromJson(json);
   Map<String, dynamic> toJson() => _$DepartmentToJson(this);
 
   Department copyWith({
@@ -49,6 +57,7 @@ class Department extends Equatable {
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool? isDeleted,
   }) {
     return Department(
       id: id ?? this.id,
@@ -63,22 +72,24 @@ class Department extends Equatable {
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        code,
-        description,
-        hodId,
-        hodName,
-        totalSections,
-        totalStudents,
-        totalTeachers,
-        isActive,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    name,
+    code,
+    description,
+    hodId,
+    hodName,
+    totalSections,
+    totalStudents,
+    totalTeachers,
+    isActive,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  ];
 }

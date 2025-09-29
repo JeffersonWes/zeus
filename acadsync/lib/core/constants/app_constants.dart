@@ -39,6 +39,15 @@ class AppConstants {
   static const List<String> allowedImageTypes = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
   static const List<String> allowedDocumentTypes = ['pdf', 'doc', 'docx', 'txt', 'rtf'];
   static const List<String> allowedVideoTypes = ['mp4', 'avi', 'mov', 'wmv'];
+  static const List<String> daysOfWeek = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
   
   // UI Constants
   static const double defaultPadding = 16.0;

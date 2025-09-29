@@ -67,6 +67,7 @@ dependencies:
   uuid: ^4.4.0
   logger: ^2.3.0
   equatable: ^2.0.5
+  universal_io: ^2.2.2
 
 dev_dependencies:
   flutter_test:

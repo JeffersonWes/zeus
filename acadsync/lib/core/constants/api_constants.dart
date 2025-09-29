@@ -23,6 +23,10 @@ class ApiConstants {
   static const String departments = '$apiVersion/departments';
   static const String sections = '$apiVersion/sections';
   static const String subjects = '$apiVersion/subjects';
+  
+  // Public Endpoints (No Authentication Required)
+  static const String publicDepartments = '$apiVersion/public/departments';
+  static const String publicSections = '$apiVersion/public/sections';
   static const String timetable = '$apiVersion/timetable';
   static const String schedule = '$apiVersion/schedule';
   

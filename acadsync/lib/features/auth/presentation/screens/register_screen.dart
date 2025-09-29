@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/auth_models.dart';
+import '../../../../core/models/department_model.dart';
+import '../../../../core/models/section_model.dart';
 import '../providers/auth_provider.dart';
+import '../../../academic/presentation/providers/academic_provider.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/password_field.dart';
 import '../widgets/loading_button.dart';
@@ -26,28 +29,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _studentIdController = TextEditingController();
 
   String _selectedRole = AppConstants.roleStudent;
-  String? _selectedDepartment;
-  String? _selectedSection;
+  Department? _selectedDepartment;
+  Section? _selectedSection;
+  int _selectedYear = 2;
   bool _hasNavigated = false;
-
-  // Mock data - in real app, this would come from API
-  final List<String> _departments = [
-    'Computer Science',
-    'Information Technology',
-    'Electronics',
-    'Mechanical',
-    'Civil',
-    'Electrical',
-  ];
-
-  final Map<String, List<String>> _sections = {
-    'Computer Science': ['CSE-A', 'CSE-B', 'CSE-C'],
-    'Information Technology': ['IT-A', 'IT-B'],
-    'Electronics': ['ECE-A', 'ECE-B'],
-    'Mechanical': ['MECH-A', 'MECH-B'],
-    'Civil': ['CIVIL-A'],
-    'Electrical': ['EEE-A', 'EEE-B'],
-  };
 
   @override
   void dispose() {
@@ -91,8 +76,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         name: _nameController.text.trim(),
         role: _selectedRole,
         phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
-        departmentId: _selectedDepartment,
-        sectionId: _selectedSection,
+        departmentId: _selectedDepartment?.id,
+        sectionId: _selectedSection?.id,
+        year: _selectedYear,
         employeeId: _selectedRole == AppConstants.roleTeacher || _selectedRole == AppConstants.roleAdmin
             ? _employeeIdController.text.trim()
             : null,
@@ -271,44 +257,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                 const SizedBox(height: 16),
 
+                // Year Selection (for students)
+                if (_selectedRole == AppConstants.roleStudent)
+                  _buildYearDropdown(),
+
+                const SizedBox(height: 16),
+
                 // Department Selection
-                _buildDropdownField(
-                  label: 'Department',
-                  value: _selectedDepartment,
-                  items: _departments,
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedDepartment = value;
-                      _selectedSection = null; // Reset section when department changes
-                    });
-                  },
-                  validator: (value) {
-                    if (value == null) {
-                      return 'Please select your department';
-                    }
-                    return null;
-                  },
-                ),
+                _buildDepartmentDropdown(),
 
                 const SizedBox(height: 16),
 
                 // Section Selection
-                _buildDropdownField(
-                  label: 'Section',
-                  value: _selectedSection,
-                  items: _selectedDepartment != null ? _sections[_selectedDepartment!] ?? [] : [],
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedSection = value;
-                    });
-                  },
-                  validator: (value) {
-                    if (value == null) {
-                      return 'Please select your section';
-                    }
-                    return null;
-                  },
-                ),
+                _buildSectionDropdown(),
 
                 const SizedBox(height: 16),
 
@@ -459,40 +420,263 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
   }
 
-  Widget _buildDropdownField({
-    required String label,
-    required String? value,
-    required List<String> items,
-    required void Function(String?) onChanged,
-    String? Function(String?)? validator,
-  }) {
+  Widget _buildYearDropdown() {
     final theme = Theme.of(context);
+    final years = [1, 2, 3, 4];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          'Year',
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          initialValue: value,
-          items: items.map((item) {
+        DropdownButtonFormField<int>(
+          value: _selectedYear,
+          items: years.map((year) {
             return DropdownMenuItem(
-              value: item,
-              child: Text(item),
+              value: year,
+              child: Text('Year $year'),
             );
           }).toList(),
-          onChanged: onChanged,
-          validator: validator,
-          decoration: InputDecoration(
-            hintText: 'Select $label',
-            prefixIcon: const Icon(Icons.business_outlined),
+          onChanged: (value) {
+            setState(() {
+              _selectedYear = value!;
+              _selectedSection = null; // Reset section when year changes
+            });
+          },
+          validator: (value) {
+            if (value == null) {
+              return 'Please select your year';
+            }
+            return null;
+          },
+          decoration: const InputDecoration(
+            hintText: 'Select Year',
+            prefixIcon: Icon(Icons.school_outlined),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildDepartmentDropdown() {
+    final theme = Theme.of(context);
+    final departmentsAsync = ref.watch(departmentsProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Department',
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 8),
+        departmentsAsync.when(
+          data: (departments) {
+            return DropdownButtonFormField<Department>(
+              value: _selectedDepartment,
+              items: departments.map((department) {
+                return DropdownMenuItem(
+                  value: department,
+                  child: Text(department.name),
+                );
+              }).toList(),
+              onChanged: (value) {
+                setState(() {
+                  _selectedDepartment = value;
+                  _selectedSection = null; // Reset section when department changes
+                });
+              },
+              validator: (value) {
+                if (value == null) {
+                  return 'Please select your department';
+                }
+                return null;
+              },
+              decoration: const InputDecoration(
+                hintText: 'Select Department',
+                prefixIcon: Icon(Icons.business_outlined),
+              ),
+            );
+          },
+          loading: () => const CircularProgressIndicator(),
+          error: (error, stack) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.errorContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: theme.colorScheme.error,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Failed to load departments: ${error.toString()}',
+                        style: TextStyle(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: () => ref.refresh(departmentsProvider),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSectionDropdown() {
+    final theme = Theme.of(context);
+    final sectionsAsync = ref.watch(sectionsByDepartmentAndYearProvider((
+      departmentId: _selectedDepartment?.id,
+      year: _selectedRole == AppConstants.roleStudent ? _selectedYear : null,
+    )));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Section',
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (_selectedDepartment == null)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceVariant,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Please select a department first',
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          sectionsAsync.when(
+            data: (sections) {
+              if (sections.isEmpty) {
+                return Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceVariant,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'No sections available for the selected criteria',
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              return DropdownButtonFormField<Section>(
+                value: _selectedSection,
+                items: sections.map((section) {
+                  return DropdownMenuItem(
+                    value: section,
+                    child: Text('${section.name} (Year ${section.year})'),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _selectedSection = value;
+                  });
+                },
+                validator: (value) {
+                  if (value == null) {
+                    return 'Please select your section';
+                  }
+                  return null;
+                },
+                decoration: const InputDecoration(
+                  hintText: 'Select Section',
+                  prefixIcon: Icon(Icons.class_outlined),
+                ),
+              );
+            },
+            loading: () => const CircularProgressIndicator(),
+            error: (error, stack) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        color: theme.colorScheme.error,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Failed to load sections: ${error.toString()}',
+                          style: TextStyle(
+                            color: theme.colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ElevatedButton(
+                  onPressed: () => ref.refresh(sectionsByDepartmentAndYearProvider((
+                    departmentId: _selectedDepartment?.id,
+                    year: _selectedRole == AppConstants.roleStudent ? _selectedYear : null,
+                  ))),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }

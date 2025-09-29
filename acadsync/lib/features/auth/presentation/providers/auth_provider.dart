@@ -106,6 +106,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     String? sectionId,
     String? employeeId,
     String? studentId,
+    int? year,
   }) async {
     if (state.isLoading) return;
 
@@ -135,6 +136,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         sectionId: sectionId,
         employeeId: employeeId?.trim(),
         studentId: studentId?.trim(),
+        year: year,
       );
 
       final response = await _repository.register(request);

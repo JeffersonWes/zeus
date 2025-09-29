@@ -15,9 +15,9 @@ Section _$SectionFromJson(Map<String, dynamic> json) => $checkedCreate(
           name: $checkedConvert('name', (v) => v as String),
           departmentId: $checkedConvert('department_id', (v) => v as String),
           departmentName:
-              $checkedConvert('department_name', (v) => v as String),
-          year: $checkedConvert('year', (v) => v as String),
-          semester: $checkedConvert('semester', (v) => v as String),
+              $checkedConvert('department_name', (v) => v as String?),
+          year: $checkedConvert('year', (v) => (v as num).toInt()),
+          semester: $checkedConvert('semester', (v) => v as String?),
           tutorId: $checkedConvert('tutor_id', (v) => v as String?),
           tutorName: $checkedConvert('tutor_name', (v) => v as String?),
           totalStudents: $checkedConvert(
@@ -29,6 +29,7 @@ Section _$SectionFromJson(Map<String, dynamic> json) => $checkedCreate(
               (v) => v == null ? null : DateTime.parse(v as String)),
           updatedAt: $checkedConvert('updated_at',
               (v) => v == null ? null : DateTime.parse(v as String)),
+          isDeleted: $checkedConvert('is_deleted', (v) => v as bool? ?? false),
         );
         return val;
       },
@@ -41,7 +42,8 @@ Section _$SectionFromJson(Map<String, dynamic> json) => $checkedCreate(
         'maxCapacity': 'max_capacity',
         'isActive': 'is_active',
         'createdAt': 'created_at',
-        'updatedAt': 'updated_at'
+        'updatedAt': 'updated_at',
+        'isDeleted': 'is_deleted'
       },
     );
 
@@ -59,4 +61,5 @@ Map<String, dynamic> _$SectionToJson(Section instance) => <String, dynamic>{
       'is_active': instance.isActive,
       'created_at': instance.createdAt?.toIso8601String(),
       'updated_at': instance.updatedAt?.toIso8601String(),
+      'is_deleted': instance.isDeleted,
     };

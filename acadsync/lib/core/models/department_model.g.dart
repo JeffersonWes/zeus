@@ -13,7 +13,7 @@ Department _$DepartmentFromJson(Map<String, dynamic> json) => $checkedCreate(
         final val = Department(
           id: $checkedConvert('id', (v) => v as String),
           name: $checkedConvert('name', (v) => v as String),
-          code: $checkedConvert('code', (v) => v as String),
+          code: $checkedConvert('code', (v) => v as String?),
           description: $checkedConvert('description', (v) => v as String?),
           hodId: $checkedConvert('hod_id', (v) => v as String?),
           hodName: $checkedConvert('hod_name', (v) => v as String?),
@@ -28,6 +28,7 @@ Department _$DepartmentFromJson(Map<String, dynamic> json) => $checkedCreate(
               (v) => v == null ? null : DateTime.parse(v as String)),
           updatedAt: $checkedConvert('updated_at',
               (v) => v == null ? null : DateTime.parse(v as String)),
+          isDeleted: $checkedConvert('is_deleted', (v) => v as bool? ?? false),
         );
         return val;
       },
@@ -39,7 +40,8 @@ Department _$DepartmentFromJson(Map<String, dynamic> json) => $checkedCreate(
         'totalTeachers': 'total_teachers',
         'isActive': 'is_active',
         'createdAt': 'created_at',
-        'updatedAt': 'updated_at'
+        'updatedAt': 'updated_at',
+        'isDeleted': 'is_deleted'
       },
     );
 
@@ -57,4 +59,5 @@ Map<String, dynamic> _$DepartmentToJson(Department instance) =>
       'is_active': instance.isActive,
       'created_at': instance.createdAt?.toIso8601String(),
       'updated_at': instance.updatedAt?.toIso8601String(),
+      'is_deleted': instance.isDeleted,
     };

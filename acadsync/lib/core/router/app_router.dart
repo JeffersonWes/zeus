@@ -8,10 +8,17 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/dashboard/presentation/screens/student_dashboard.dart';
+import '../../features/dashboard/presentation/screens/student_schedule_screen.dart';
+import '../../features/dashboard/presentation/screens/student_substitutions_screen.dart';
+import '../../features/dashboard/presentation/screens/student_requests_screen.dart';
+import '../../features/dashboard/presentation/screens/student_files_screen.dart';
 import '../../features/dashboard/presentation/screens/teacher_dashboard.dart';
 import '../../features/dashboard/presentation/screens/admin_dashboard.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/workflow/presentation/screens/create_request_screen.dart'
+    show CreateRequestScreen;
+import '../../features/files/presentation/screens/upload_file_screen.dart' show UploadFileScreen;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
@@ -299,30 +306,6 @@ extension GoRouterExtension on GoRouter {
   }
 }
 
-// Placeholder screens (to be implemented)
-class StudentScheduleScreen extends StatelessWidget {
-  const StudentScheduleScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Student Schedule')));
-}
-
-class StudentSubstitutionsScreen extends StatelessWidget {
-  const StudentSubstitutionsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Student Substitutions')));
-}
-
-class StudentRequestsScreen extends StatelessWidget {
-  const StudentRequestsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Student Requests')));
-}
-
-class StudentFilesScreen extends StatelessWidget {
-  const StudentFilesScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Student Files')));
-}
 
 class TeacherClassesScreen extends StatelessWidget {
   const TeacherClassesScreen({super.key});

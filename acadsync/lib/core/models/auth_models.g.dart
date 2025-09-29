@@ -44,6 +44,7 @@ RegisterRequest _$RegisterRequestFromJson(Map<String, dynamic> json) =>
           sectionId: $checkedConvert('section_id', (v) => v as String?),
           employeeId: $checkedConvert('employee_id', (v) => v as String?),
           studentId: $checkedConvert('student_id', (v) => v as String?),
+          year: $checkedConvert('year', (v) => (v as num?)?.toInt()),
         );
         return val;
       },
@@ -67,6 +68,7 @@ Map<String, dynamic> _$RegisterRequestToJson(RegisterRequest instance) =>
       'section_id': instance.sectionId,
       'employee_id': instance.employeeId,
       'student_id': instance.studentId,
+      'year': instance.year,
     };
 
 AuthResponse _$AuthResponseFromJson(Map<String, dynamic> json) =>
