@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/services/gcs_service.dart';
+import '../../../../core/services/download_manager.dart';
+import '../../../../core/widgets/download_progress_dialog.dart';
 import '../providers/file_providers.dart';
 
 class FileDetailScreen extends ConsumerWidget {
@@ -20,12 +23,7 @@ class FileDetailScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.download),
-            onPressed: () {
-              // TODO: Implement download
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Downloading file...')),
-              );
-            },
+            onPressed: () => _downloadFile(context, ref),
           ),
           IconButton(
             icon: const Icon(Icons.share),
@@ -343,5 +341,58 @@ class FileDetailScreen extends ConsumerWidget {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  Future<void> _downloadFile(BuildContext context, WidgetRef ref) async {
+    try {
+      final gcsService = GCSService();
+      final downloadManager = ref.read(downloadManagerProvider);
+      final fileAsync = await ref.read(fileByIdProvider(fileId).future);
+
+      // Show progress dialog
+      showDownloadProgressDialog(
+        context: context,
+        fileId: fileId,
+        fileName: fileAsync.name,
+      );
+
+      // Get download URL from backend
+      final downloadUrl = await gcsService.getDownloadUrl(fileId);
+
+      // Download file
+      final savePath = await downloadManager.downloadFile(
+        url: downloadUrl,
+        fileName: fileAsync.name,
+        fileId: fileId,
+      );
+
+      // Close progress dialog
+      if (context.mounted) {
+        Navigator.pop(context);
+        
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('File downloaded to: $savePath'),
+            action: SnackBarAction(
+              label: 'Open',
+              onPressed: () {
+                // TODO: Open file with default app
+              },
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.pop(context); // Close progress dialog
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Download failed: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 }
