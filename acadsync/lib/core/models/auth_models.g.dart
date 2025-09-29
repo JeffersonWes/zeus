@@ -147,6 +147,24 @@ Map<String, dynamic> _$TokenResponseToJson(TokenResponse instance) =>
       'expires_at': instance.expiresAt.toIso8601String(),
     };
 
+LogoutRequest _$LogoutRequestFromJson(Map<String, dynamic> json) =>
+    $checkedCreate(
+      'LogoutRequest',
+      json,
+      ($checkedConvert) {
+        final val = LogoutRequest(
+          refreshToken: $checkedConvert('refresh_token', (v) => v as String),
+        );
+        return val;
+      },
+      fieldKeyMap: const {'refreshToken': 'refresh_token'},
+    );
+
+Map<String, dynamic> _$LogoutRequestToJson(LogoutRequest instance) =>
+    <String, dynamic>{
+      'refresh_token': instance.refreshToken,
+    };
+
 ChangePasswordRequest _$ChangePasswordRequestFromJson(
         Map<String, dynamic> json) =>
     $checkedCreate(

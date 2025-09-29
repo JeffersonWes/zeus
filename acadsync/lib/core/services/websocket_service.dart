@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/status.dart' as status;
 import '../constants/api_constants.dart';
 import 'storage_service.dart';
@@ -101,14 +102,16 @@ class WebSocketService {
 
       // Determine WebSocket URL based on environment
       final wsUrl = kDebugMode ? ApiConstants.wsUrlDev : ApiConstants.wsUrlProd;
-      
-      debugPrint('WebSocket: Connecting to $wsUrl');
-
-      // Create WebSocket connection with Bearer token
       final uri = Uri.parse(wsUrl);
-      _channel = WebSocketChannel.connect(
+      
+      debugPrint('WebSocket: Connecting to $uri with Authorization header');
+
+      // Create WebSocket connection with Authorization header (like Postman)
+      _channel = IOWebSocketChannel.connect(
         uri,
-        protocols: ['Bearer', _accessToken!],
+        headers: {
+          'Authorization': 'Bearer $_accessToken',
+        },
       );
 
       // Start connection timeout
@@ -181,7 +184,20 @@ class WebSocketService {
   /// Handle incoming messages
   void _onMessage(dynamic message) {
     try {
-      final data = jsonDecode(message as String) as Map<String, dynamic>;
+      debugPrint('WebSocket: Raw message received: $message');
+      
+      // Decode JSON
+      final decoded = jsonDecode(message as String);
+      
+      // Check if decoded is a Map
+      if (decoded is! Map<String, dynamic>) {
+        debugPrint('WebSocket: Invalid message format - expected Map, got ${decoded.runtimeType}');
+        return;
+      }
+      
+      final data = decoded;
+      debugPrint('WebSocket: Parsed message: $data');
+      
       final event = WebSocketEvent.fromJson(data);
       
       debugPrint('WebSocket: Received event: ${event.type}');
@@ -194,8 +210,10 @@ class WebSocketService {
       
       // Emit event to listeners
       _eventController.add(event);
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('WebSocket: Error parsing message: $e');
+      debugPrint('WebSocket: Stack trace: $stackTrace');
+      debugPrint('WebSocket: Message was: $message');
     }
   }
 

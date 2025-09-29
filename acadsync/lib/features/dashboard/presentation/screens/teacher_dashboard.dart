@@ -46,7 +46,7 @@ class _TeacherDashboardState extends ConsumerState<TeacherDashboard> {
           NotificationBadge(
             count: 5, // Mock notification count
             onTap: () {
-              // TODO: Navigate to notifications
+              context.push('/notifications');
             },
           ),
           IconButton(

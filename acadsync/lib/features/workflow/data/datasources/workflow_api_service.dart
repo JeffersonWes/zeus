@@ -94,6 +94,8 @@ abstract class WorkflowApiService {
   Future<List<Request>> getMyRequests({
     @Query('type') String? type,
     @Query('status') String? status,
+    @Query('limit') int? limit,
+    @Query('offset') int? offset,
   });
 
   @GET('/api/v1/requests/pending-approval')

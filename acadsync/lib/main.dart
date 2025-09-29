@@ -70,14 +70,15 @@ class _AcadSyncAppState extends ConsumerState<AcadSyncApp> {
   @override
   void initState() {
     super.initState();
-    // Initialize WebSocket connection when app starts
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initializeWebSocket();
-    });
+    // WebSocket will be initialized in build method via ref.listen
   }
 
-  void _initializeWebSocket() {
-    // Listen to auth state changes
+  @override
+  Widget build(BuildContext context) {
+    final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(themeModeProvider);
+
+    // Listen to auth state changes for WebSocket management
     ref.listen<AuthState>(authProvider, (previous, next) {
       final webSocketService = ref.read(webSocketServiceProvider);
       
@@ -89,12 +90,6 @@ class _AcadSyncAppState extends ConsumerState<AcadSyncApp> {
         webSocketService.disconnect();
       }
     });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final router = ref.watch(appRouterProvider);
-    final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
       title: AppConstants.appName,

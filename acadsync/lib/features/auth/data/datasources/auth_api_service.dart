@@ -23,7 +23,7 @@ abstract class AuthApiService {
   Future<User> getCurrentUser();
 
   @POST(ApiConstants.logout)
-  Future<void> logout();
+  Future<void> logout(@Body() LogoutRequest request);
 
   @PUT('${ApiConstants.users}/change-password')
   Future<void> changePassword(@Body() ChangePasswordRequest request);

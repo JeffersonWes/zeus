@@ -27,6 +27,10 @@ import '../../features/workflow/presentation/screens/teacher_requests_management
 import '../../features/teacher/presentation/screens/teacher_classes_screen.dart';
 import '../../features/teacher/presentation/screens/teacher_substitutions_screen.dart';
 import '../../features/teacher/presentation/screens/teacher_files_screen.dart';
+import '../../features/files/presentation/screens/upload_file_screen.dart';
+import '../../features/common/presentation/screens/error_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/notifications/presentation/screens/notification_settings_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
@@ -193,6 +197,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const ChangePasswordScreen(),
           ),
         ],
+      ),
+
+      // Notifications Route
+      GoRoute(
+        path: '/notifications',
+        name: 'notifications',
+        builder: (context, state) => const NotificationsScreen(),
       ),
 
       // Settings Routes
@@ -377,36 +388,4 @@ class FileDetailScreen extends StatelessWidget {
 }
 
 // CreateSubstitutionScreen and CreateRequestScreen are now imported from features/workflow/presentation/screens/
-
-class UploadFileScreen extends StatelessWidget {
-  const UploadFileScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Upload File')));
-}
-
-class ErrorScreen extends StatelessWidget {
-  final String error;
-  const ErrorScreen({super.key, required this.error});
-  
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Error')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 64, color: Colors.red),
-            const SizedBox(height: 16),
-            Text(error, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => context.go('/'),
-              child: const Text('Go Home'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+// UploadFileScreen and ErrorScreen are now imported from their respective feature modules

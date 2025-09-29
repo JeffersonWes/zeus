@@ -4,6 +4,22 @@
 
 Base URL: `http://localhost:8080` (Development) | `https://your-domain.com` (Production)
 
+**Last Updated**: 2025-09-30 | **Total Endpoints**: 70+
+
+---
+
+## 📝 Changelog
+
+### 2025-09-30 - Feature Complete Release
+**Added 13 new endpoints:**
+- **User Management** (5): Bulk create, statistics, search, admin password reset, status toggle
+- **File Management** (4): My files, shared files, file sharing with permissions, storage stats
+- **Substitution** (4): Today's view, approve/reject workflow, statistics
+
+**Database Migrations:**
+- Migration 000004: File sharing table with read/write permissions
+- Migration 000005: Substitution status tracking (pending/approved/rejected)
+
 ---
 
 ## 📋 Table of Contents
@@ -529,6 +545,150 @@ Authorization: Bearer <access_token>
 ```json
 {
   "message": "Account deleted successfully"
+}
+```
+
+---
+
+### 3.7 Bulk Create Users
+
+**POST** `/api/v1/users/bulk`
+
+**Authentication**: Required (Admin)
+
+**Request Body**:
+```json
+{
+  "users": [
+    {
+      "email": "user1@university.edu",
+      "password": "SecurePass123!",
+      "full_name": "User One",
+      "role": "student",
+      "department_id": "uuid",
+      "section_id": "uuid",
+      "year": 2
+    }
+    // ... up to 100 users
+  ]
+}
+```
+
+**Response** (201 Created):
+```json
+{
+  "created": 5,
+  "failed": 0,
+  "users": [...],
+  "errors": []
+}
+```
+
+**Features**:
+- Maximum 100 users per request
+- Partial success (continues on errors)
+- Returns both successful and failed creations
+
+---
+
+### 3.8 Get User Statistics
+
+**POST** `/api/v1/users/stats`
+
+**Authentication**: Required (Admin)
+
+**Response** (200 OK):
+```json
+{
+  "total": 150,
+  "students": 120,
+  "teachers": 25,
+  "admins": 5,
+  "by_role": {
+    "student": 120,
+    "teacher": 25,
+    "admin": 5
+  }
+}
+```
+
+---
+
+### 3.9 Search Users
+
+**GET** `/api/v1/users/search?q={query}&limit={limit}`
+
+**Authentication**: Required (Admin)
+
+**Query Parameters**:
+- `q` (string): **REQUIRED** - Search query (email or name)
+- `limit` (integer): OPTIONAL - Results limit (default: 10)
+
+**Response** (200 OK): Array of matching users
+
+**Flutter Example**:
+```dart
+Future<List<User>> searchUsers(String query) async {
+  final response = await api.get(
+    '/api/v1/users/search?q=${Uri.encodeComponent(query)}&limit=20'
+  );
+  
+  if (response.statusCode == 200) {
+    final List<dynamic> data = json.decode(response.body);
+    return data.map((json) => User.fromJson(json)).toList();
+  }
+  throw ApiException.fromResponse(response);
+}
+```
+
+---
+
+### 3.10 Admin Reset Password
+
+**POST** `/api/v1/users/{id}/reset-password`
+
+**Authentication**: Required (Admin)
+
+**URL Parameters**:
+- `id` (string): User UUID
+
+**Request Body**:
+```json
+{
+  "new_password": "NewSecurePass123!"         // REQUIRED: Min 12 chars
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "message": "Password reset successfully for user: user@example.com"
+}
+```
+
+---
+
+### 3.11 Update User Status
+
+**PUT** `/api/v1/users/{id}/status`
+
+**Authentication**: Required (Admin)
+
+**URL Parameters**:
+- `id` (string): User UUID
+
+**Request Body**:
+```json
+{
+  "is_active": false                          // REQUIRED: true or false
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "message": "User status updated: user@example.com",
+  "is_active": false
 }
 ```
 
@@ -1196,6 +1356,118 @@ Authorization: Bearer <access_token>
 
 ---
 
+### 9.7 Get Today's Substitutions
+
+**GET** `/api/v1/substitutions/today`
+
+**Authentication**: Required
+
+**Response** (200 OK): Array of today's substitutions
+
+**Use Case**: Quick view of all substitutions for current day
+
+---
+
+### 9.8 Approve Substitution
+
+**PUT** `/api/v1/substitutions/{id}/approve`
+
+**Authentication**: Required (Teacher or Admin)
+
+**URL Parameters**:
+- `id` (string): Substitution UUID
+
+**Response** (200 OK):
+```json
+{
+  "message": "Substitution approved successfully",
+  "substitution_id": "uuid",
+  "approved_by": "uuid",
+  "status": "approved"
+}
+```
+
+**Flutter Example**:
+```dart
+Future<void> approveSubstitution(String substitutionId) async {
+  final response = await api.put(
+    '/api/v1/substitutions/$substitutionId/approve',
+  );
+  
+  if (response.statusCode == 200) {
+    // Show success message
+    showSnackBar('Substitution approved successfully');
+  }
+}
+```
+
+---
+
+### 9.9 Reject Substitution
+
+**PUT** `/api/v1/substitutions/{id}/reject`
+
+**Authentication**: Required (Teacher or Admin)
+
+**URL Parameters**:
+- `id` (string): Substitution UUID
+
+**Request Body**:
+```json
+{
+  "reason": "Insufficient notice provided"    // REQUIRED
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "message": "Substitution rejected successfully",
+  "substitution_id": "uuid",
+  "rejected_by": "uuid",
+  "reason": "Insufficient notice provided",
+  "status": "rejected"
+}
+```
+
+**Flutter Example**:
+```dart
+Future<void> rejectSubstitution(String substitutionId, String reason) async {
+  final response = await api.put(
+    '/api/v1/substitutions/$substitutionId/reject',
+    body: json.encode({'reason': reason}),
+  );
+  
+  if (response.statusCode == 200) {
+    showSnackBar('Substitution rejected');
+  }
+}
+```
+
+---
+
+### 9.10 Get Substitution Statistics
+
+**GET** `/api/v1/substitutions/stats`
+
+**Authentication**: Required
+
+**Response** (200 OK):
+```json
+{
+  "today_count": 5,
+  "total_active": 5,
+  "user_id": "uuid"
+}
+```
+
+**Features**:
+- Count of today's substitutions
+- Total active substitutions
+- User-specific statistics
+
+---
+
 ## 🔟 On-Duty Requests
 
 ### 10.1 Create On-Duty Request
@@ -1588,6 +1860,156 @@ Content-Type: <same as requested>
 **Response** (204 No Content)
 
 **Authorization**: Users can only delete their own files
+
+---
+
+### 12.6 List My Files
+
+**GET** `/api/v1/files/my`
+
+**Authentication**: Required
+
+**Query Parameters** (All Optional):
+- `category` (string): Filter by category (default: "documents")
+
+**Response** (200 OK):
+```json
+{
+  "files": [
+    {
+      "key": "documents/user-uuid/file.pdf",
+      "name": "file.pdf",
+      "size": 102400,
+      "last_modified": "2024-01-15T10:00:00Z",
+      "download_url": "https://..."
+    }
+  ]
+}
+```
+
+**Note**: Same as 12.4 but explicitly for current user's files
+
+---
+
+### 12.7 List Shared Files
+
+**GET** `/api/v1/files/shared`
+
+**Authentication**: Required
+
+**Response** (200 OK):
+```json
+{
+  "user_id": "uuid",
+  "files": [
+    {
+      "key": "documents/owner-uuid/shared-file.pdf",
+      "name": "shared-file.pdf",
+      "size": 204800,
+      "last_modified": "2024-01-15T10:00:00Z",
+      "download_url": "https://...",
+      "owner_id": "uuid",
+      "permission": "read"
+    }
+  ]
+}
+```
+
+**Features**:
+- Lists files shared with current user
+- Includes owner information
+- Shows permission level (read/write)
+
+---
+
+### 12.8 Share File
+
+**POST** `/api/v1/files/{id}/share`
+
+**Authentication**: Required
+
+**URL Parameters**:
+- `id` (string): File key to share
+
+**Request Body**:
+```json
+{
+  "share_with_user_id": "uuid",               // REQUIRED
+  "permission": "read"                        // REQUIRED: "read" or "write"
+}
+```
+
+**Response** (201 Created):
+```json
+{
+  "message": "File shared successfully",
+  "file_key": "documents/user-uuid/file.pdf",
+  "owner_id": "uuid",
+  "shared_with": "uuid",
+  "permission": "read"
+}
+```
+
+**Flutter Example**:
+```dart
+Future<void> shareFile(String fileKey, String userId, String permission) async {
+  final response = await api.post(
+    '/api/v1/files/$fileKey/share',
+    body: json.encode({
+      'share_with_user_id': userId,
+      'permission': permission,
+    }),
+  );
+  
+  if (response.statusCode == 201) {
+    // File shared successfully
+  }
+}
+```
+
+---
+
+### 12.9 Get File Statistics
+
+**GET** `/api/v1/files/stats`
+
+**Authentication**: Required
+
+**Response** (200 OK):
+```json
+{
+  "user_id": "uuid",
+  "total_files": 15,
+  "total_size": 52428800,
+  "total_size_mb": 50.0,
+  "by_category": {
+    "documents": {
+      "count": 10,
+      "size": 41943040
+    },
+    "on_duty": {
+      "count": 3,
+      "size": 6291456
+    },
+    "substitution": {
+      "count": 2,
+      "size": 4194304
+    },
+    "profile": {
+      "count": 0,
+      "size": 0
+    }
+  },
+  "storage_limit": 104857600,
+  "storage_used_pct": 50.0
+}
+```
+
+**Features**:
+- Total file count and size
+- Breakdown by category
+- Storage limit and usage percentage
+- Sizes in bytes and MB
 
 ---
 

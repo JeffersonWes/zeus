@@ -509,11 +509,15 @@ class _WorkflowApiService implements WorkflowApiService {
   Future<List<Request>> getMyRequests({
     String? type,
     String? status,
+    int? limit,
+    int? offset,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'type': type,
       r'status': status,
+      r'limit': limit,
+      r'offset': offset,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};

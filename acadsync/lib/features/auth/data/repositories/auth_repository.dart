@@ -113,10 +113,10 @@ class AuthRepository {
   // Logout user
   Future<void> logout() async {
     try {
-      final accessToken = await StorageService.getAccessToken();
-      if (accessToken != null) {
+      final refreshToken = await StorageService.getRefreshToken();
+      if (refreshToken != null) {
         // Call logout API to invalidate tokens on server
-        await _apiService.logout();
+        await _apiService.logout(LogoutRequest(refreshToken: refreshToken));
       }
     } catch (e) {
       // Continue with local logout even if API call fails

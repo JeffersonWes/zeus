@@ -2,6 +2,13 @@
 
 **Quick lookup for all AcadSync API endpoints**
 
+**Total Endpoints**: 70+ | **Last Updated**: 2025-09-30
+
+### ✨ Recently Added (2025-09-30)
+- **User Management**: Bulk create, stats, search, password reset, status toggle (5 new)
+- **File Management**: My files, shared files, file sharing, storage stats (4 new)
+- **Substitution**: Today's view, approve/reject workflow, statistics (4 new)
+
 ---
 
 ## 🔐 Authentication (No Auth Required)
@@ -33,9 +40,14 @@
 |--------|----------|-------------|
 | GET | `/api/v1/users` | List users (pagination) |
 | POST | `/api/v1/users` | Create user |
+| POST | `/api/v1/users/bulk` | Bulk create users (max 100) |
+| GET | `/api/v1/users/stats` | Get user statistics |
+| GET | `/api/v1/users/search?q={query}` | Search users by email/name |
 | GET | `/api/v1/users/{id}` | Get user by ID |
 | PUT | `/api/v1/users/{id}` | Update user |
 | DELETE | `/api/v1/users/{id}` | Delete user |
+| POST | `/api/v1/users/{id}/reset-password` | Admin reset user password |
+| PUT | `/api/v1/users/{id}/status` | Update user active/inactive status |
 | DELETE | `/api/v1/account` | Delete own account ⚡ (any role) |
 
 ---
@@ -112,7 +124,11 @@
 | GET | `/api/v1/substitutions/active/{section_id}/{day_order_id}` | ⚡ | Get active (section/day) |
 | GET | `/api/v1/substitutions/active/today` | Admin | Get all active today |
 | GET | `/api/v1/substitutions/active/my` | ⚡ | Get my substitutions |
+| GET | `/api/v1/substitutions/today` | ⚡ | Get today's substitutions |
+| GET | `/api/v1/substitutions/stats` | ⚡ | Get substitution statistics |
 | PUT | `/api/v1/substitutions/{id}` | Teacher | Update substitution |
+| PUT | `/api/v1/substitutions/{id}/approve` | Teacher | Approve substitution |
+| PUT | `/api/v1/substitutions/{id}/reject` | Teacher | Reject substitution (reason required) |
 | DELETE | `/api/v1/substitutions/{id}` | Teacher | Delete substitution |
 
 ---
@@ -150,6 +166,10 @@
 | POST | `/api/v1/files/upload-url` | ⚡ | Generate upload URL |
 | GET | `/api/v1/files/download/*` | ⚡ | Generate download URL |
 | GET | `/api/v1/files` | ⚡ | List user files (filter: category) |
+| GET | `/api/v1/files/my` | ⚡ | List current user's files |
+| GET | `/api/v1/files/shared` | ⚡ | List files shared with user |
+| GET | `/api/v1/files/stats` | ⚡ | Get storage statistics |
+| POST | `/api/v1/files/{id}/share` | ⚡ | Share file with user (read/write) |
 | DELETE | `/api/v1/files/*` | ⚡ | Delete file |
 
 **File Categories**: `on_duty`, `substitution`, `profile`, `documents`

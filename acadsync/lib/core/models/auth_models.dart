@@ -130,6 +130,22 @@ class TokenResponse extends Equatable {
 }
 
 @JsonSerializable()
+class LogoutRequest extends Equatable {
+  @JsonKey(name: 'refresh_token')
+  final String refreshToken;
+
+  const LogoutRequest({
+    required this.refreshToken,
+  });
+
+  factory LogoutRequest.fromJson(Map<String, dynamic> json) => _$LogoutRequestFromJson(json);
+  Map<String, dynamic> toJson() => _$LogoutRequestToJson(this);
+
+  @override
+  List<Object?> get props => [refreshToken];
+}
+
+@JsonSerializable()
 class ChangePasswordRequest extends Equatable {
   final String currentPassword;
   final String newPassword;

@@ -44,7 +44,7 @@ class _AdminDashboardEnhancedState extends ConsumerState<AdminDashboardEnhanced>
           NotificationBadge(
             count: 8, // Mock notification count
             onTap: () {
-              // TODO: Navigate to notifications
+              context.push('/notifications');
             },
           ),
           IconButton(
