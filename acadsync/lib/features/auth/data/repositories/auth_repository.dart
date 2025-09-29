@@ -29,6 +29,12 @@ class AuthRepository {
       
       // Save user session
       await StorageService.saveUserSession(response.user.toJson());
+
+      if (request.rememberMe) {
+        await StorageService.setRememberedEmail(request.email);
+      } else {
+        await StorageService.clearRememberedEmail();
+      }
       
       return response;
     } on DioException catch (e) {
@@ -53,6 +59,8 @@ class AuthRepository {
       
       // Save user session
       await StorageService.saveUserSession(response.user.toJson());
+
+      await StorageService.setRememberedEmail(request.email);
       
       return response;
     } on DioException catch (e) {

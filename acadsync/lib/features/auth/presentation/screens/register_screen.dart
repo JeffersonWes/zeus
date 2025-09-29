@@ -28,6 +28,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   String _selectedRole = AppConstants.roleStudent;
   String? _selectedDepartment;
   String? _selectedSection;
+  bool _hasNavigated = false;
 
   // Mock data - in real app, this would come from API
   final List<String> _departments = [
@@ -58,6 +59,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _employeeIdController.dispose();
     _studentIdController.dispose();
     super.dispose();
+  }
+
+  void _navigateToDashboard(String? role) {
+    if (!mounted) return;
+
+    switch (role) {
+      case AppConstants.roleStudent:
+        context.go('/student-dashboard');
+        break;
+      case AppConstants.roleTeacher:
+        context.go('/teacher-dashboard');
+        break;
+      case AppConstants.roleAdmin:
+        context.go('/admin-dashboard');
+        break;
+      default:
+        context.go('/login');
+    }
   }
 
   void _handleRegister() async {
@@ -104,6 +123,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     ref.listen<AuthState>(authProvider, (previous, next) {
       if (next.hasError) {
         _showSnackBar(next.errorMessage!);
+      }
+
+      if (next.status == AuthStatus.unauthenticated || next.status == AuthStatus.error) {
+        _hasNavigated = false;
+      }
+
+      if (next.isAuthenticated && !_hasNavigated) {
+        _hasNavigated = true;
+        _navigateToDashboard(next.user?.role);
       }
     });
 

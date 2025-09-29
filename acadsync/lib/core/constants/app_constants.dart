@@ -12,6 +12,7 @@ class AppConstants {
   static const String biometricEnabledKey = 'biometric_enabled';
   static const String notificationsEnabledKey = 'notifications_enabled';
   static const String languageKey = 'language';
+  static const String rememberedEmailKey = 'remembered_email';
   
   // Database
   static const String dbName = 'acadsync.db';

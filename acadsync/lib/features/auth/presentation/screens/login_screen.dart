@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/auth_models.dart';
+import '../../../../core/services/storage_service.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/password_field.dart';
@@ -21,21 +22,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
   
   bool _rememberMe = false;
+  bool _hasNavigated = false;
+  bool _biometricAvailable = false;
+  bool _biometricEnabled = false;
 
   @override
   void initState() {
     super.initState();
+    _prefillRememberedEmail();
     _checkBiometricAuth();
+    _loadBiometricPreference();
+  }
+
+  void _prefillRememberedEmail() {
+    final rememberedEmail = StorageService.getRememberedEmail();
+    if (rememberedEmail != null) {
+      _emailController.text = rememberedEmail;
+      _rememberMe = true;
+    }
   }
 
   void _checkBiometricAuth() async {
     final authNotifier = ref.read(authProvider.notifier);
     final biometricAvailable = await authNotifier.isBiometricAvailable();
     
-    if (biometricAvailable && mounted) {
-      // Show biometric option if available
-      setState(() {});
+    if (mounted) {
+      setState(() {
+        _biometricAvailable = biometricAvailable;
+      });
     }
+  }
+
+  void _loadBiometricPreference() {
+    setState(() {
+      _biometricEnabled = StorageService.getBiometricEnabled();
+    });
   }
 
   @override
@@ -96,6 +117,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ref.listen<AuthState>(authProvider, (previous, next) {
       if (next.hasError) {
         _showSnackBar(next.errorMessage!);
+      }
+
+      if (next.status == AuthStatus.unauthenticated || next.status == AuthStatus.error) {
+        _hasNavigated = false;
+      }
+
+      if (next.isAuthenticated && !_hasNavigated) {
+        _hasNavigated = true;
+        _navigateToDashboard(next.user?.role);
       }
     });
 
@@ -196,10 +226,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const Text('Remember me'),
                     const Spacer(),
                     TextButton(
-                      onPressed: () {
-                        // TODO: Implement forgot password
-                        _showSnackBar('Forgot password feature coming soon');
-                      },
+                      onPressed: () => context.go('/forgot-password'),
                       child: const Text('Forgot Password?'),
                     ),
                   ],
@@ -219,7 +246,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 // Biometric Login Button
                 biometricInfo.when(
                   data: (info) {
-                    if (info.isAvailable) {
+                    if (info.isAvailable && _biometricEnabled) {
                       return OutlinedButton.icon(
                         onPressed: authState.isLoading ? null : _handleBiometricLogin,
                         icon: Icon(_getBiometricIcon(info.availableTypes)),
@@ -231,6 +258,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   loading: () => const SizedBox.shrink(),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
+
+                if (_biometricAvailable) ...[
+                  const SizedBox(height: 16),
+                  SwitchListTile.adaptive(
+                    value: _biometricEnabled,
+                    title: const Text('Enable biometric sign-in'),
+                    onChanged: (value) async {
+                      setState(() {
+                        _biometricEnabled = value;
+                      });
+                      await ref.read(authProvider.notifier).enableBiometric(value);
+                    },
+                  ),
+                ],
 
                 const SizedBox(height: 32),
 
@@ -313,6 +354,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
       ),
     );
+  }
+
+  void _navigateToDashboard(String? role) {
+    if (!mounted) return;
+
+    switch (role) {
+      case AppConstants.roleStudent:
+        context.go('/student-dashboard');
+        break;
+      case AppConstants.roleTeacher:
+        context.go('/teacher-dashboard');
+        break;
+      case AppConstants.roleAdmin:
+        context.go('/admin-dashboard');
+        break;
+      default:
+        context.go('/login');
+    }
   }
 
   IconData _getBiometricIcon(List availableTypes) {

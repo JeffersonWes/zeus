@@ -49,6 +49,10 @@ class StorageService {
     return _settingsBox.get(key);
   }
 
+  static Future<void> removeString(String key) async {
+    await _settingsBox.delete(key);
+  }
+
   static Future<void> setInt(String key, int value) async {
     await _settingsBox.put(key, value);
   }
@@ -207,6 +211,19 @@ class StorageService {
     await deleteSecureString(AppConstants.userDataKey);
     await clearTokens();
     await clearUserData();
+  }
+
+  // Remembered email helpers
+  static Future<void> setRememberedEmail(String email) async {
+    await setString(AppConstants.rememberedEmailKey, email);
+  }
+
+  static String? getRememberedEmail() {
+    return getString(AppConstants.rememberedEmailKey);
+  }
+
+  static Future<void> clearRememberedEmail() async {
+    await removeString(AppConstants.rememberedEmailKey);
   }
 
   // App Settings
