@@ -24,10 +24,9 @@ class QuickActionButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-        child: Container(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -52,7 +51,6 @@ class QuickActionButton extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ],
-          ),
         ),
       ),
     );

@@ -52,7 +52,7 @@ class _AdminDashboardEnhancedState extends ConsumerState<AdminDashboardEnhanced>
               radius: 16,
               backgroundColor: theme.colorScheme.primary,
               child: Text(
-                user?.name?.isNotEmpty == true 
+                user?.name.isNotEmpty == true 
                     ? user!.name.substring(0, 1).toUpperCase() 
                     : 'A',
                 style: TextStyle(
@@ -109,8 +109,8 @@ class _AdminDashboardEnhancedState extends ConsumerState<AdminDashboardEnhanced>
     return RefreshIndicator(
       onRefresh: () async {
         // Refresh all providers
-        ref.refresh(departmentsProvider);
-        ref.refresh(allDepartmentStatsProvider);
+        ref.invalidate(departmentsProvider);
+        ref.invalidate(allDepartmentStatsProvider);
         await Future.delayed(const Duration(seconds: 1));
       },
       child: SingleChildScrollView(
@@ -137,7 +137,7 @@ class _AdminDashboardEnhancedState extends ConsumerState<AdminDashboardEnhanced>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Welcome back, ${user?.name?.split(' ').first ?? 'Admin'}!',
+                    'Welcome back, ${user?.name.split(' ').first ?? 'Admin'}!',
                     style: theme.textTheme.headlineSmall?.copyWith(
                       color: theme.colorScheme.onPrimary,
                       fontWeight: FontWeight.bold,

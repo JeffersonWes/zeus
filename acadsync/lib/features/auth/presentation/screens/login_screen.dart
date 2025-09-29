@@ -21,7 +21,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
   
   bool _rememberMe = false;
-  bool _obscurePassword = true;
 
   @override
   void initState() {

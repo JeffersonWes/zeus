@@ -6,54 +6,78 @@ part of 'file_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-FileModel _$FileModelFromJson(Map<String, dynamic> json) => FileModel(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      originalName: json['originalName'] as String,
-      type: json['type'] as String,
-      mimeType: json['mimeType'] as String,
-      size: (json['size'] as num).toInt(),
-      url: json['url'] as String,
-      thumbnailUrl: json['thumbnailUrl'] as String?,
-      uploadedById: json['uploadedById'] as String,
-      uploadedByName: json['uploadedByName'] as String,
-      description: json['description'] as String?,
-      tags:
-          (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-              const [],
-      visibility: json['visibility'] as String,
-      sectionId: json['sectionId'] as String?,
-      departmentId: json['departmentId'] as String?,
-      downloadCount: (json['downloadCount'] as num?)?.toInt() ?? 0,
-      isActive: json['isActive'] as bool? ?? true,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      updatedAt: json['updatedAt'] == null
-          ? null
-          : DateTime.parse(json['updatedAt'] as String),
-      expiresAt: json['expiresAt'] == null
-          ? null
-          : DateTime.parse(json['expiresAt'] as String),
+FileModel _$FileModelFromJson(Map<String, dynamic> json) => $checkedCreate(
+      'FileModel',
+      json,
+      ($checkedConvert) {
+        final val = FileModel(
+          id: $checkedConvert('id', (v) => v as String),
+          name: $checkedConvert('name', (v) => v as String),
+          originalName: $checkedConvert('original_name', (v) => v as String),
+          type: $checkedConvert('type', (v) => v as String),
+          mimeType: $checkedConvert('mime_type', (v) => v as String),
+          size: $checkedConvert('size', (v) => (v as num).toInt()),
+          url: $checkedConvert('url', (v) => v as String),
+          thumbnailUrl: $checkedConvert('thumbnail_url', (v) => v as String?),
+          uploadedById: $checkedConvert('uploaded_by_id', (v) => v as String),
+          uploadedByName:
+              $checkedConvert('uploaded_by_name', (v) => v as String),
+          description: $checkedConvert('description', (v) => v as String?),
+          tags: $checkedConvert(
+              'tags',
+              (v) =>
+                  (v as List<dynamic>?)?.map((e) => e as String).toList() ??
+                  const []),
+          visibility: $checkedConvert('visibility', (v) => v as String),
+          sectionId: $checkedConvert('section_id', (v) => v as String?),
+          departmentId: $checkedConvert('department_id', (v) => v as String?),
+          downloadCount: $checkedConvert(
+              'download_count', (v) => (v as num?)?.toInt() ?? 0),
+          isActive: $checkedConvert('is_active', (v) => v as bool? ?? true),
+          createdAt:
+              $checkedConvert('created_at', (v) => DateTime.parse(v as String)),
+          updatedAt: $checkedConvert('updated_at',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+          expiresAt: $checkedConvert('expires_at',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+        );
+        return val;
+      },
+      fieldKeyMap: const {
+        'originalName': 'original_name',
+        'mimeType': 'mime_type',
+        'thumbnailUrl': 'thumbnail_url',
+        'uploadedById': 'uploaded_by_id',
+        'uploadedByName': 'uploaded_by_name',
+        'sectionId': 'section_id',
+        'departmentId': 'department_id',
+        'downloadCount': 'download_count',
+        'isActive': 'is_active',
+        'createdAt': 'created_at',
+        'updatedAt': 'updated_at',
+        'expiresAt': 'expires_at'
+      },
     );
 
 Map<String, dynamic> _$FileModelToJson(FileModel instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
-      'originalName': instance.originalName,
+      'original_name': instance.originalName,
       'type': instance.type,
-      'mimeType': instance.mimeType,
+      'mime_type': instance.mimeType,
       'size': instance.size,
       'url': instance.url,
-      'thumbnailUrl': instance.thumbnailUrl,
-      'uploadedById': instance.uploadedById,
-      'uploadedByName': instance.uploadedByName,
+      'thumbnail_url': instance.thumbnailUrl,
+      'uploaded_by_id': instance.uploadedById,
+      'uploaded_by_name': instance.uploadedByName,
       'description': instance.description,
       'tags': instance.tags,
       'visibility': instance.visibility,
-      'sectionId': instance.sectionId,
-      'departmentId': instance.departmentId,
-      'downloadCount': instance.downloadCount,
-      'isActive': instance.isActive,
-      'createdAt': instance.createdAt.toIso8601String(),
-      'updatedAt': instance.updatedAt?.toIso8601String(),
-      'expiresAt': instance.expiresAt?.toIso8601String(),
+      'section_id': instance.sectionId,
+      'department_id': instance.departmentId,
+      'download_count': instance.downloadCount,
+      'is_active': instance.isActive,
+      'created_at': instance.createdAt.toIso8601String(),
+      'updated_at': instance.updatedAt?.toIso8601String(),
+      'expires_at': instance.expiresAt?.toIso8601String(),
     };

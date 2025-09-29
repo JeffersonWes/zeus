@@ -185,15 +185,16 @@ class _FileApiService implements FileApiService {
   }
 
   @override
-  Future<Response<ResponseBody>> downloadFile(String fileKey) async {
+  Future<HttpResponse<List<int>>> downloadFile(String fileKey) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Response<ResponseBody>>(Options(
+    final _options = _setStreamType<HttpResponse<List<int>>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
+      responseType: ResponseType.bytes,
     )
         .compose(
           _dio.options,
@@ -206,26 +207,27 @@ class _FileApiService implements FileApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Response<ResponseBody> _value;
+    final _result = await _dio.fetch<List<dynamic>>(_options);
+    late List<int> _value;
     try {
-      _value = Response<ResponseBody>.fromJson(_result.data!);
+      _value = _result.data!.cast<int>();
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
     }
-    return _value;
+    final httpResponse = HttpResponse(_value, _result);
+    return httpResponse;
   }
 
   @override
-  Future<Map<String, dynamic>> getUploadUrl(
+  Future<UploadUrlResponse> getUploadUrl(
       Map<String, dynamic> uploadRequest) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(uploadRequest);
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<UploadUrlResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -242,10 +244,9 @@ class _FileApiService implements FileApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late UploadUrlResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = UploadUrlResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -350,7 +351,7 @@ class _FileApiService implements FileApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> shareFile(
+  Future<MapResponse> shareFile(
     String fileId,
     Map<String, dynamic> shareData,
   ) async {
@@ -359,7 +360,7 @@ class _FileApiService implements FileApiService {
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(shareData);
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<MapResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -376,10 +377,9 @@ class _FileApiService implements FileApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late MapResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = MapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -479,12 +479,12 @@ class _FileApiService implements FileApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> getFileStats() async {
+  Future<StatsResponse> getFileStats() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<StatsResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -501,10 +501,9 @@ class _FileApiService implements FileApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late StatsResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = StatsResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -538,12 +537,12 @@ class _FileApiService implements FileApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> bulkDeleteFiles(List<String> fileIds) async {
+  Future<BulkOperationResponse> bulkDeleteFiles(List<String> fileIds) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = fileIds;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<BulkOperationResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -560,10 +559,9 @@ class _FileApiService implements FileApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late BulkOperationResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = BulkOperationResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -572,14 +570,14 @@ class _FileApiService implements FileApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> bulkShareFiles(
+  Future<BulkOperationResponse> bulkShareFiles(
       Map<String, dynamic> bulkShareData) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(bulkShareData);
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<BulkOperationResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -596,10 +594,9 @@ class _FileApiService implements FileApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late BulkOperationResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = BulkOperationResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

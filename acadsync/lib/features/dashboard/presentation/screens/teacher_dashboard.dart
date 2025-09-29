@@ -54,7 +54,7 @@ class _TeacherDashboardState extends ConsumerState<TeacherDashboard> {
               radius: 16,
               backgroundColor: theme.colorScheme.primary,
               child: Text(
-                user?.name?.isNotEmpty == true 
+                user?.name.isNotEmpty == true 
                     ? user!.name.substring(0, 1).toUpperCase() 
                     : 'T',
                 style: TextStyle(
@@ -137,7 +137,7 @@ class _TeacherDashboardState extends ConsumerState<TeacherDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Welcome back, ${user?.name?.split(' ').first ?? 'Teacher'}!',
+                    'Welcome back, ${user?.name.split(' ').first ?? 'Teacher'}!',
                     style: theme.textTheme.headlineSmall?.copyWith(
                       color: theme.colorScheme.onPrimary,
                       fontWeight: FontWeight.bold,

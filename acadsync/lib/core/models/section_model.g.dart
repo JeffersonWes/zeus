@@ -6,38 +6,57 @@ part of 'section_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-Section _$SectionFromJson(Map<String, dynamic> json) => Section(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      departmentId: json['departmentId'] as String,
-      departmentName: json['departmentName'] as String,
-      year: json['year'] as String,
-      semester: json['semester'] as String,
-      tutorId: json['tutorId'] as String?,
-      tutorName: json['tutorName'] as String?,
-      totalStudents: (json['totalStudents'] as num?)?.toInt() ?? 0,
-      maxCapacity: (json['maxCapacity'] as num?)?.toInt() ?? 60,
-      isActive: json['isActive'] as bool? ?? true,
-      createdAt: json['createdAt'] == null
-          ? null
-          : DateTime.parse(json['createdAt'] as String),
-      updatedAt: json['updatedAt'] == null
-          ? null
-          : DateTime.parse(json['updatedAt'] as String),
+Section _$SectionFromJson(Map<String, dynamic> json) => $checkedCreate(
+      'Section',
+      json,
+      ($checkedConvert) {
+        final val = Section(
+          id: $checkedConvert('id', (v) => v as String),
+          name: $checkedConvert('name', (v) => v as String),
+          departmentId: $checkedConvert('department_id', (v) => v as String),
+          departmentName:
+              $checkedConvert('department_name', (v) => v as String),
+          year: $checkedConvert('year', (v) => v as String),
+          semester: $checkedConvert('semester', (v) => v as String),
+          tutorId: $checkedConvert('tutor_id', (v) => v as String?),
+          tutorName: $checkedConvert('tutor_name', (v) => v as String?),
+          totalStudents: $checkedConvert(
+              'total_students', (v) => (v as num?)?.toInt() ?? 0),
+          maxCapacity: $checkedConvert(
+              'max_capacity', (v) => (v as num?)?.toInt() ?? 60),
+          isActive: $checkedConvert('is_active', (v) => v as bool? ?? true),
+          createdAt: $checkedConvert('created_at',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+          updatedAt: $checkedConvert('updated_at',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+        );
+        return val;
+      },
+      fieldKeyMap: const {
+        'departmentId': 'department_id',
+        'departmentName': 'department_name',
+        'tutorId': 'tutor_id',
+        'tutorName': 'tutor_name',
+        'totalStudents': 'total_students',
+        'maxCapacity': 'max_capacity',
+        'isActive': 'is_active',
+        'createdAt': 'created_at',
+        'updatedAt': 'updated_at'
+      },
     );
 
 Map<String, dynamic> _$SectionToJson(Section instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
-      'departmentId': instance.departmentId,
-      'departmentName': instance.departmentName,
+      'department_id': instance.departmentId,
+      'department_name': instance.departmentName,
       'year': instance.year,
       'semester': instance.semester,
-      'tutorId': instance.tutorId,
-      'tutorName': instance.tutorName,
-      'totalStudents': instance.totalStudents,
-      'maxCapacity': instance.maxCapacity,
-      'isActive': instance.isActive,
-      'createdAt': instance.createdAt?.toIso8601String(),
-      'updatedAt': instance.updatedAt?.toIso8601String(),
+      'tutor_id': instance.tutorId,
+      'tutor_name': instance.tutorName,
+      'total_students': instance.totalStudents,
+      'max_capacity': instance.maxCapacity,
+      'is_active': instance.isActive,
+      'created_at': instance.createdAt?.toIso8601String(),
+      'updated_at': instance.updatedAt?.toIso8601String(),
     };

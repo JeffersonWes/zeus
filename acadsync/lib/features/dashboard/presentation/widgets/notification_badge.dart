@@ -14,8 +14,6 @@ class NotificationBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    
     return IconButton(
       onPressed: onTap,
       icon: Stack(

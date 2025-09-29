@@ -216,10 +216,11 @@ class WorkflowRepository {
     String? period,
   }) async {
     try {
-      return await _apiService.getRequestStats(
+      final response = await _apiService.getRequestStats(
         type: type,
         period: period,
       );
+      return response.stats;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -229,7 +230,10 @@ class WorkflowRepository {
     String? period,
   }) async {
     try {
-      return await _apiService.getSubstitutionStats(period: period);
+      final response = await _apiService.getSubstitutionStats(
+        period: period,
+      );
+      return response.stats;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }

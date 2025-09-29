@@ -7,27 +7,47 @@ part of 'notification_model.dart';
 // **************************************************************************
 
 NotificationModel _$NotificationModelFromJson(Map<String, dynamic> json) =>
-    NotificationModel(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      message: json['message'] as String,
-      type: json['type'] as String,
-      priority: json['priority'] as String,
-      actionType: json['actionType'] as String?,
-      actionData: json['actionData'] as String?,
-      recipientId: json['recipientId'] as String,
-      recipientType: json['recipientType'] as String,
-      senderId: json['senderId'] as String?,
-      senderName: json['senderName'] as String?,
-      isRead: json['isRead'] as bool? ?? false,
-      isArchived: json['isArchived'] as bool? ?? false,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      readAt: json['readAt'] == null
-          ? null
-          : DateTime.parse(json['readAt'] as String),
-      expiresAt: json['expiresAt'] == null
-          ? null
-          : DateTime.parse(json['expiresAt'] as String),
+    $checkedCreate(
+      'NotificationModel',
+      json,
+      ($checkedConvert) {
+        final val = NotificationModel(
+          id: $checkedConvert('id', (v) => v as String),
+          title: $checkedConvert('title', (v) => v as String),
+          message: $checkedConvert('message', (v) => v as String),
+          type: $checkedConvert('type', (v) => v as String),
+          priority: $checkedConvert('priority', (v) => v as String),
+          actionType: $checkedConvert('action_type', (v) => v as String?),
+          actionData: $checkedConvert('action_data', (v) => v as String?),
+          recipientId: $checkedConvert('recipient_id', (v) => v as String),
+          recipientType: $checkedConvert('recipient_type', (v) => v as String),
+          senderId: $checkedConvert('sender_id', (v) => v as String?),
+          senderName: $checkedConvert('sender_name', (v) => v as String?),
+          isRead: $checkedConvert('is_read', (v) => v as bool? ?? false),
+          isArchived:
+              $checkedConvert('is_archived', (v) => v as bool? ?? false),
+          createdAt:
+              $checkedConvert('created_at', (v) => DateTime.parse(v as String)),
+          readAt: $checkedConvert(
+              'read_at', (v) => v == null ? null : DateTime.parse(v as String)),
+          expiresAt: $checkedConvert('expires_at',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+        );
+        return val;
+      },
+      fieldKeyMap: const {
+        'actionType': 'action_type',
+        'actionData': 'action_data',
+        'recipientId': 'recipient_id',
+        'recipientType': 'recipient_type',
+        'senderId': 'sender_id',
+        'senderName': 'sender_name',
+        'isRead': 'is_read',
+        'isArchived': 'is_archived',
+        'createdAt': 'created_at',
+        'readAt': 'read_at',
+        'expiresAt': 'expires_at'
+      },
     );
 
 Map<String, dynamic> _$NotificationModelToJson(NotificationModel instance) =>
@@ -37,15 +57,15 @@ Map<String, dynamic> _$NotificationModelToJson(NotificationModel instance) =>
       'message': instance.message,
       'type': instance.type,
       'priority': instance.priority,
-      'actionType': instance.actionType,
-      'actionData': instance.actionData,
-      'recipientId': instance.recipientId,
-      'recipientType': instance.recipientType,
-      'senderId': instance.senderId,
-      'senderName': instance.senderName,
-      'isRead': instance.isRead,
-      'isArchived': instance.isArchived,
-      'createdAt': instance.createdAt.toIso8601String(),
-      'readAt': instance.readAt?.toIso8601String(),
-      'expiresAt': instance.expiresAt?.toIso8601String(),
+      'action_type': instance.actionType,
+      'action_data': instance.actionData,
+      'recipient_id': instance.recipientId,
+      'recipient_type': instance.recipientType,
+      'sender_id': instance.senderId,
+      'sender_name': instance.senderName,
+      'is_read': instance.isRead,
+      'is_archived': instance.isArchived,
+      'created_at': instance.createdAt.toIso8601String(),
+      'read_at': instance.readAt?.toIso8601String(),
+      'expires_at': instance.expiresAt?.toIso8601String(),
     };

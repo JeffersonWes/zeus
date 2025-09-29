@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_constants.dart';
 import 'dashboard_card.dart';
 
 class ScheduleCard extends StatelessWidget {

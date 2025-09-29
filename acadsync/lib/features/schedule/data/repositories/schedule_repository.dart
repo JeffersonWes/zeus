@@ -4,7 +4,6 @@ import '../datasources/schedule_api_service.dart';
 
 class ScheduleRepository {
   final ScheduleApiService _apiService;
-
   ScheduleRepository(this._apiService);
 
   // Schedule Management
@@ -96,10 +95,11 @@ class ScheduleRepository {
     String? teacherId,
   }) async {
     try {
-      return await _apiService.getTimetable(
+      final response = await _apiService.getTimetable(
         sectionId: sectionId,
         teacherId: teacherId,
       );
+      return response.toJson();
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -107,7 +107,8 @@ class ScheduleRepository {
 
   Future<Map<String, dynamic>> generateTimetable(Map<String, dynamic> timetableData) async {
     try {
-      return await _apiService.generateTimetable(timetableData);
+      final response = await _apiService.generateTimetable(timetableData);
+      return response.toJson();
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -115,7 +116,8 @@ class ScheduleRepository {
 
   Future<List<Schedule>> bulkUpdateSchedules(List<Map<String, dynamic>> schedules) async {
     try {
-      return await _apiService.bulkUpdateSchedules(schedules);
+      final requestData = {'schedules': schedules};
+      return await _apiService.bulkUpdateSchedules(requestData);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -124,7 +126,8 @@ class ScheduleRepository {
   // Day Order Management
   Future<Map<String, dynamic>> getCurrentDayOrder() async {
     try {
-      return await _apiService.getCurrentDayOrder();
+      final response = await _apiService.getCurrentDayOrder();
+      return response.toJson();
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -132,7 +135,8 @@ class ScheduleRepository {
 
   Future<Map<String, dynamic>> setDayOrder(Map<String, dynamic> dayOrderData) async {
     try {
-      return await _apiService.setDayOrder(dayOrderData);
+      final response = await _apiService.setDayOrder(dayOrderData);
+      return response.toJson();
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -141,7 +145,8 @@ class ScheduleRepository {
   // Period Configuration
   Future<List<Map<String, dynamic>>> getPeriodConfiguration() async {
     try {
-      return await _apiService.getPeriodConfiguration();
+      final response = await _apiService.getPeriodConfiguration();
+      return response.data;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -151,7 +156,9 @@ class ScheduleRepository {
     List<Map<String, dynamic>> periods,
   ) async {
     try {
-      return await _apiService.updatePeriodConfiguration(periods);
+      final periodsData = {'periods': periods};
+      final response = await _apiService.updatePeriodConfiguration(periodsData);
+      return response.data;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }

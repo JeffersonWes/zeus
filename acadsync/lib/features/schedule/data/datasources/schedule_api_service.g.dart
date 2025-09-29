@@ -287,7 +287,7 @@ class _ScheduleApiService implements ScheduleApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> getTimetable({
+  Future<TimetableResponse> getTimetable({
     String? sectionId,
     String? teacherId,
   }) async {
@@ -299,7 +299,7 @@ class _ScheduleApiService implements ScheduleApiService {
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<TimetableResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -316,10 +316,9 @@ class _ScheduleApiService implements ScheduleApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late TimetableResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = TimetableResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -328,14 +327,14 @@ class _ScheduleApiService implements ScheduleApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> generateTimetable(
+  Future<TimetableResponse> generateTimetable(
       Map<String, dynamic> timetableData) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(timetableData);
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<TimetableResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -352,10 +351,9 @@ class _ScheduleApiService implements ScheduleApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late TimetableResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = TimetableResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -365,11 +363,12 @@ class _ScheduleApiService implements ScheduleApiService {
 
   @override
   Future<List<Schedule>> bulkUpdateSchedules(
-      List<Map<String, dynamic>> schedules) async {
+      Map<String, dynamic> schedules) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    final _data = schedules.map((e) => e.toJson()).toList();
+    final _data = <String, dynamic>{};
+    _data.addAll(schedules);
     final _options = _setStreamType<List<Schedule>>(Options(
       method: 'PUT',
       headers: _headers,
@@ -400,12 +399,12 @@ class _ScheduleApiService implements ScheduleApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> getCurrentDayOrder() async {
+  Future<DayOrderResponse> getCurrentDayOrder() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<DayOrderResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -422,10 +421,9 @@ class _ScheduleApiService implements ScheduleApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late DayOrderResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = DayOrderResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -434,14 +432,14 @@ class _ScheduleApiService implements ScheduleApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> setDayOrder(
+  Future<DayOrderResponse> setDayOrder(
       Map<String, dynamic> dayOrderData) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(dayOrderData);
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<DayOrderResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -458,10 +456,9 @@ class _ScheduleApiService implements ScheduleApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late DayOrderResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = DayOrderResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -470,12 +467,12 @@ class _ScheduleApiService implements ScheduleApiService {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getPeriodConfiguration() async {
+  Future<ListMapResponse> getPeriodConfiguration() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<Map<String, dynamic>>>(Options(
+    final _options = _setStreamType<ListMapResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -491,13 +488,10 @@ class _ScheduleApiService implements ScheduleApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<Map<String, dynamic>> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ListMapResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) =>
-              Map<String, dynamic>.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = ListMapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -506,13 +500,14 @@ class _ScheduleApiService implements ScheduleApiService {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> updatePeriodConfiguration(
-      List<Map<String, dynamic>> periods) async {
+  Future<ListMapResponse> updatePeriodConfiguration(
+      Map<String, dynamic> periodsData) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    final _data = periods.map((e) => e.toJson()).toList();
-    final _options = _setStreamType<List<Map<String, dynamic>>>(Options(
+    final _data = <String, dynamic>{};
+    _data.addAll(periodsData);
+    final _options = _setStreamType<ListMapResponse>(Options(
       method: 'PUT',
       headers: _headers,
       extra: _extra,
@@ -528,13 +523,10 @@ class _ScheduleApiService implements ScheduleApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<Map<String, dynamic>> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ListMapResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) =>
-              Map<String, dynamic>.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = ListMapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

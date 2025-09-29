@@ -6,38 +6,51 @@ part of 'subject_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-Subject _$SubjectFromJson(Map<String, dynamic> json) => Subject(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      code: json['code'] as String,
-      departmentId: json['departmentId'] as String,
-      departmentName: json['departmentName'] as String,
-      year: json['year'] as String,
-      semester: json['semester'] as String,
-      credits: (json['credits'] as num).toInt(),
-      type: json['type'] as String,
-      description: json['description'] as String?,
-      isActive: json['isActive'] as bool? ?? true,
-      createdAt: json['createdAt'] == null
-          ? null
-          : DateTime.parse(json['createdAt'] as String),
-      updatedAt: json['updatedAt'] == null
-          ? null
-          : DateTime.parse(json['updatedAt'] as String),
+Subject _$SubjectFromJson(Map<String, dynamic> json) => $checkedCreate(
+      'Subject',
+      json,
+      ($checkedConvert) {
+        final val = Subject(
+          id: $checkedConvert('id', (v) => v as String),
+          name: $checkedConvert('name', (v) => v as String),
+          code: $checkedConvert('code', (v) => v as String),
+          departmentId: $checkedConvert('department_id', (v) => v as String),
+          departmentName:
+              $checkedConvert('department_name', (v) => v as String),
+          year: $checkedConvert('year', (v) => v as String),
+          semester: $checkedConvert('semester', (v) => v as String),
+          credits: $checkedConvert('credits', (v) => (v as num).toInt()),
+          type: $checkedConvert('type', (v) => v as String),
+          description: $checkedConvert('description', (v) => v as String?),
+          isActive: $checkedConvert('is_active', (v) => v as bool? ?? true),
+          createdAt: $checkedConvert('created_at',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+          updatedAt: $checkedConvert('updated_at',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+        );
+        return val;
+      },
+      fieldKeyMap: const {
+        'departmentId': 'department_id',
+        'departmentName': 'department_name',
+        'isActive': 'is_active',
+        'createdAt': 'created_at',
+        'updatedAt': 'updated_at'
+      },
     );
 
 Map<String, dynamic> _$SubjectToJson(Subject instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
       'code': instance.code,
-      'departmentId': instance.departmentId,
-      'departmentName': instance.departmentName,
+      'department_id': instance.departmentId,
+      'department_name': instance.departmentName,
       'year': instance.year,
       'semester': instance.semester,
       'credits': instance.credits,
       'type': instance.type,
       'description': instance.description,
-      'isActive': instance.isActive,
-      'createdAt': instance.createdAt?.toIso8601String(),
-      'updatedAt': instance.updatedAt?.toIso8601String(),
+      'is_active': instance.isActive,
+      'created_at': instance.createdAt?.toIso8601String(),
+      'updated_at': instance.updatedAt?.toIso8601String(),
     };

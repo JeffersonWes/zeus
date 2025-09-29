@@ -22,7 +22,7 @@ class ProfileScreen extends ConsumerWidget {
               radius: 50,
               backgroundColor: theme.colorScheme.primary,
               child: Text(
-                user?.name?.substring(0, 1).toUpperCase() ?? 'U',
+                user?.name.substring(0, 1).toUpperCase() ?? 'U',
                 style: TextStyle(
                   color: theme.colorScheme.onPrimary,
                   fontSize: 32,

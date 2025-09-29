@@ -6,23 +6,41 @@ part of 'department_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-Department _$DepartmentFromJson(Map<String, dynamic> json) => Department(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      code: json['code'] as String,
-      description: json['description'] as String?,
-      hodId: json['hodId'] as String?,
-      hodName: json['hodName'] as String?,
-      totalSections: (json['totalSections'] as num?)?.toInt() ?? 0,
-      totalStudents: (json['totalStudents'] as num?)?.toInt() ?? 0,
-      totalTeachers: (json['totalTeachers'] as num?)?.toInt() ?? 0,
-      isActive: json['isActive'] as bool? ?? true,
-      createdAt: json['createdAt'] == null
-          ? null
-          : DateTime.parse(json['createdAt'] as String),
-      updatedAt: json['updatedAt'] == null
-          ? null
-          : DateTime.parse(json['updatedAt'] as String),
+Department _$DepartmentFromJson(Map<String, dynamic> json) => $checkedCreate(
+      'Department',
+      json,
+      ($checkedConvert) {
+        final val = Department(
+          id: $checkedConvert('id', (v) => v as String),
+          name: $checkedConvert('name', (v) => v as String),
+          code: $checkedConvert('code', (v) => v as String),
+          description: $checkedConvert('description', (v) => v as String?),
+          hodId: $checkedConvert('hod_id', (v) => v as String?),
+          hodName: $checkedConvert('hod_name', (v) => v as String?),
+          totalSections: $checkedConvert(
+              'total_sections', (v) => (v as num?)?.toInt() ?? 0),
+          totalStudents: $checkedConvert(
+              'total_students', (v) => (v as num?)?.toInt() ?? 0),
+          totalTeachers: $checkedConvert(
+              'total_teachers', (v) => (v as num?)?.toInt() ?? 0),
+          isActive: $checkedConvert('is_active', (v) => v as bool? ?? true),
+          createdAt: $checkedConvert('created_at',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+          updatedAt: $checkedConvert('updated_at',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+        );
+        return val;
+      },
+      fieldKeyMap: const {
+        'hodId': 'hod_id',
+        'hodName': 'hod_name',
+        'totalSections': 'total_sections',
+        'totalStudents': 'total_students',
+        'totalTeachers': 'total_teachers',
+        'isActive': 'is_active',
+        'createdAt': 'created_at',
+        'updatedAt': 'updated_at'
+      },
     );
 
 Map<String, dynamic> _$DepartmentToJson(Department instance) =>
@@ -31,12 +49,12 @@ Map<String, dynamic> _$DepartmentToJson(Department instance) =>
       'name': instance.name,
       'code': instance.code,
       'description': instance.description,
-      'hodId': instance.hodId,
-      'hodName': instance.hodName,
-      'totalSections': instance.totalSections,
-      'totalStudents': instance.totalStudents,
-      'totalTeachers': instance.totalTeachers,
-      'isActive': instance.isActive,
-      'createdAt': instance.createdAt?.toIso8601String(),
-      'updatedAt': instance.updatedAt?.toIso8601String(),
+      'hod_id': instance.hodId,
+      'hod_name': instance.hodName,
+      'total_sections': instance.totalSections,
+      'total_students': instance.totalStudents,
+      'total_teachers': instance.totalTeachers,
+      'is_active': instance.isActive,
+      'created_at': instance.createdAt?.toIso8601String(),
+      'updated_at': instance.updatedAt?.toIso8601String(),
     };

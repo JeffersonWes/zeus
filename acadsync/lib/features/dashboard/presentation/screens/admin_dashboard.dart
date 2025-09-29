@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 class AdminDashboard extends ConsumerWidget {
@@ -20,7 +19,7 @@ class AdminDashboard extends ConsumerWidget {
               radius: 16,
               backgroundColor: theme.colorScheme.primary,
               child: Text(
-                user?.name?.isNotEmpty == true 
+                user?.name.isNotEmpty == true 
                     ? user!.name.substring(0, 1).toUpperCase() 
                     : 'A',
                 style: TextStyle(

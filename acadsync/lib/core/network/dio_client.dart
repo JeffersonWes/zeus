@@ -7,7 +7,6 @@ import '../services/storage_service.dart';
 
 class DioClient {
   static Dio? _dio;
-  static final Logger _logger = Logger();
 
   static Dio get instance {
     _dio ??= _createDio();

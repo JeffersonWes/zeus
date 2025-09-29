@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/models/notification_model.dart';
+import '../../../../core/models/api_response_models.dart';
 
 part 'notification_api_service.g.dart';
 
@@ -38,7 +39,7 @@ abstract class NotificationApiService {
   Future<NotificationModel> markAsUnread(@Path('id') String notificationId);
 
   @PUT('${ApiConstants.notifications}/mark-all-read')
-  Future<Map<String, dynamic>> markAllAsRead();
+  Future<BulkOperationResponse> markAllAsRead();
 
   @PUT('${ApiConstants.notifications}/{id}/archive')
   Future<NotificationModel> archiveNotification(@Path('id') String notificationId);
@@ -48,23 +49,23 @@ abstract class NotificationApiService {
 
   // Bulk Operations
   @POST('${ApiConstants.notifications}/bulk-read')
-  Future<Map<String, dynamic>> bulkMarkAsRead(@Body() List<String> notificationIds);
+  Future<BulkOperationResponse> bulkMarkAsRead(@Body() List<String> notificationIds);
 
   @POST('${ApiConstants.notifications}/bulk-delete')
-  Future<Map<String, dynamic>> bulkDeleteNotifications(@Body() List<String> notificationIds);
+  Future<BulkOperationResponse> bulkDeleteNotifications(@Body() List<String> notificationIds);
 
   // Notification Settings
   @GET('${ApiConstants.notifications}/settings')
-  Future<Map<String, dynamic>> getNotificationSettings();
+  Future<NotificationSettingsResponse> getNotificationSettings();
 
   @PUT('${ApiConstants.notifications}/settings')
-  Future<Map<String, dynamic>> updateNotificationSettings(
+  Future<NotificationSettingsResponse> updateNotificationSettings(
     @Body() Map<String, dynamic> settings,
   );
 
   // Push Notification Registration
   @POST('${ApiConstants.notifications}/register-device')
-  Future<Map<String, dynamic>> registerDevice(@Body() Map<String, dynamic> deviceData);
+  Future<MapResponse> registerDevice(@Body() Map<String, dynamic> deviceData);
 
   @DELETE('${ApiConstants.notifications}/unregister-device')
   Future<void> unregisterDevice(@Body() Map<String, dynamic> deviceData);

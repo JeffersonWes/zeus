@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/models/schedule_model.dart';
+import '../../../../core/models/api_response_models.dart';
 
 part 'schedule_api_service.g.dart';
 
@@ -49,30 +50,30 @@ abstract class ScheduleApiService {
 
   // Timetable Management
   @GET(ApiConstants.timetable)
-  Future<Map<String, dynamic>> getTimetable({
+  Future<TimetableResponse> getTimetable({
     @Query('section_id') String? sectionId,
     @Query('teacher_id') String? teacherId,
   });
 
   @POST('${ApiConstants.timetable}/generate')
-  Future<Map<String, dynamic>> generateTimetable(@Body() Map<String, dynamic> timetableData);
+  Future<TimetableResponse> generateTimetable(@Body() Map<String, dynamic> timetableData);
 
   @PUT('${ApiConstants.timetable}/bulk-update')
-  Future<List<Schedule>> bulkUpdateSchedules(@Body() List<Map<String, dynamic>> schedules);
+  Future<List<Schedule>> bulkUpdateSchedules(@Body() Map<String, dynamic> schedules);
 
   // Day Order Management
   @GET('${ApiConstants.schedule}/day-order/current')
-  Future<Map<String, dynamic>> getCurrentDayOrder();
+  Future<DayOrderResponse> getCurrentDayOrder();
 
   @POST('${ApiConstants.schedule}/day-order/set')
-  Future<Map<String, dynamic>> setDayOrder(@Body() Map<String, dynamic> dayOrderData);
+  Future<DayOrderResponse> setDayOrder(@Body() Map<String, dynamic> dayOrderData);
 
   // Period Configuration
   @GET('${ApiConstants.schedule}/periods')
-  Future<List<Map<String, dynamic>>> getPeriodConfiguration();
+  Future<ListMapResponse> getPeriodConfiguration();
 
   @PUT('${ApiConstants.schedule}/periods')
-  Future<List<Map<String, dynamic>>> updatePeriodConfiguration(
-    @Body() List<Map<String, dynamic>> periods,
+  Future<ListMapResponse> updatePeriodConfiguration(
+    @Body() Map<String, dynamic> periodsData,
   );
 }

@@ -1,0 +1,23 @@
+targets:
+  $default:
+    builders:
+      retrofit_generator:
+        options:
+          # Disable error logger generation to avoid unused parameter warnings
+          error_logger: false
+          # Skip problematic types
+          ignore_for_file: 
+            - "argument_type_not_assignable"
+            - "new_with_undefined_constructor"
+      json_serializable:
+        options:
+          # Use explicit to_json and from_json for better control
+          explicit_to_json: true
+          # Generate for private fields
+          field_rename: snake
+          # Check for null safety
+          checked: true
+      riverpod_generator:
+        options:
+          # Enable for better debugging
+          enable_logging: false

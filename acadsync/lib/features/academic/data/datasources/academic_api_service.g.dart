@@ -264,13 +264,12 @@ class _AcademicApiService implements AcademicApiService {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getSectionStudents(
-      String sectionId) async {
+  Future<ListMapResponse> getSectionStudents(String sectionId) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<Map<String, dynamic>>>(Options(
+    final _options = _setStreamType<ListMapResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -286,13 +285,10 @@ class _AcademicApiService implements AcademicApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<Map<String, dynamic>> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ListMapResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) =>
-              Map<String, dynamic>.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = ListMapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -572,12 +568,12 @@ class _AcademicApiService implements AcademicApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> getDepartmentStats(String departmentId) async {
+  Future<StatsResponse> getDepartmentStats(String departmentId) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<StatsResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -594,10 +590,9 @@ class _AcademicApiService implements AcademicApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late StatsResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = StatsResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -606,12 +601,12 @@ class _AcademicApiService implements AcademicApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> getAllDepartmentStats() async {
+  Future<StatsResponse> getAllDepartmentStats() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<StatsResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -628,10 +623,9 @@ class _AcademicApiService implements AcademicApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late StatsResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = StatsResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

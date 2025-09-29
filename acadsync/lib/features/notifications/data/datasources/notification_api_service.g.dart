@@ -274,12 +274,12 @@ class _NotificationApiService implements NotificationApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> markAllAsRead() async {
+  Future<BulkOperationResponse> markAllAsRead() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<BulkOperationResponse>(Options(
       method: 'PUT',
       headers: _headers,
       extra: _extra,
@@ -296,10 +296,9 @@ class _NotificationApiService implements NotificationApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late BulkOperationResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = BulkOperationResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -366,13 +365,13 @@ class _NotificationApiService implements NotificationApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> bulkMarkAsRead(
+  Future<BulkOperationResponse> bulkMarkAsRead(
       List<String> notificationIds) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = notificationIds;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<BulkOperationResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -389,10 +388,9 @@ class _NotificationApiService implements NotificationApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late BulkOperationResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = BulkOperationResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -401,13 +399,13 @@ class _NotificationApiService implements NotificationApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> bulkDeleteNotifications(
+  Future<BulkOperationResponse> bulkDeleteNotifications(
       List<String> notificationIds) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = notificationIds;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<BulkOperationResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -424,10 +422,9 @@ class _NotificationApiService implements NotificationApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late BulkOperationResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = BulkOperationResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -436,12 +433,12 @@ class _NotificationApiService implements NotificationApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> getNotificationSettings() async {
+  Future<NotificationSettingsResponse> getNotificationSettings() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<NotificationSettingsResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -458,10 +455,9 @@ class _NotificationApiService implements NotificationApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late NotificationSettingsResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = NotificationSettingsResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -470,14 +466,14 @@ class _NotificationApiService implements NotificationApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> updateNotificationSettings(
+  Future<NotificationSettingsResponse> updateNotificationSettings(
       Map<String, dynamic> settings) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(settings);
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<NotificationSettingsResponse>(Options(
       method: 'PUT',
       headers: _headers,
       extra: _extra,
@@ -494,10 +490,9 @@ class _NotificationApiService implements NotificationApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late NotificationSettingsResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = NotificationSettingsResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -506,14 +501,13 @@ class _NotificationApiService implements NotificationApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> registerDevice(
-      Map<String, dynamic> deviceData) async {
+  Future<MapResponse> registerDevice(Map<String, dynamic> deviceData) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(deviceData);
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<MapResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -530,10 +524,9 @@ class _NotificationApiService implements NotificationApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late MapResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = MapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

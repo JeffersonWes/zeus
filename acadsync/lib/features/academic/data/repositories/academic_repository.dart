@@ -77,7 +77,8 @@ class AcademicRepository {
 
   Future<List<Map<String, dynamic>>> getSectionStudents(String sectionId) async {
     try {
-      return await _apiService.getSectionStudents(sectionId);
+      final response = await _apiService.getSectionStudents(sectionId);
+      return response.data;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -161,7 +162,8 @@ class AcademicRepository {
   // Statistics
   Future<Map<String, dynamic>> getDepartmentStats(String departmentId) async {
     try {
-      return await _apiService.getDepartmentStats(departmentId);
+      final response = await _apiService.getDepartmentStats(departmentId);
+      return response.stats;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -169,7 +171,8 @@ class AcademicRepository {
 
   Future<Map<String, dynamic>> getAllDepartmentStats() async {
     try {
-      return await _apiService.getAllDepartmentStats();
+      final response = await _apiService.getAllDepartmentStats();
+      return response.stats;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }

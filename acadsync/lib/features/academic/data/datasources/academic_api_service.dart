@@ -4,6 +4,7 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/models/department_model.dart';
 import '../../../../core/models/section_model.dart';
 import '../../../../core/models/subject_model.dart';
+import '../../../../core/models/api_response_models.dart';
 
 part 'academic_api_service.g.dart';
 
@@ -42,7 +43,7 @@ abstract class AcademicApiService {
   Future<Section> getSectionById(@Path('id') String sectionId);
 
   @GET('${ApiConstants.sections}/{id}/students')
-  Future<List<Map<String, dynamic>>> getSectionStudents(@Path('id') String sectionId);
+  Future<ListMapResponse> getSectionStudents(@Path('id') String sectionId);
 
   @POST(ApiConstants.sections)
   Future<Section> createSection(@Body() Map<String, dynamic> sectionData);
@@ -82,8 +83,8 @@ abstract class AcademicApiService {
 
   // Department Statistics
   @GET('${ApiConstants.departments}/{id}/stats')
-  Future<Map<String, dynamic>> getDepartmentStats(@Path('id') String departmentId);
+  Future<StatsResponse> getDepartmentStats(@Path('id') String departmentId);
 
   @GET('${ApiConstants.departments}/stats')
-  Future<Map<String, dynamic>> getAllDepartmentStats();
+  Future<StatsResponse> getAllDepartmentStats();
 }

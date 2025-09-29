@@ -54,7 +54,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
               radius: 16,
               backgroundColor: theme.colorScheme.primary,
               child: Text(
-                user?.name?.substring(0, 1).toUpperCase() ?? 'S',
+                user?.name.substring(0, 1).toUpperCase() ?? 'S',
                 style: TextStyle(
                   color: theme.colorScheme.onPrimary,
                   fontSize: 14,
@@ -135,7 +135,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Welcome back, ${user?.name?.split(' ').first ?? 'Student'}!',
+                    'Welcome back, ${user?.name.split(' ').first ?? 'Student'}!',
                     style: theme.textTheme.headlineSmall?.copyWith(
                       color: theme.colorScheme.onPrimary,
                       fontWeight: FontWeight.bold,
@@ -594,7 +594,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
-                _getFileIcon(file['name']! as String),
+                _getFileIcon(file['name']!),
                 color: Colors.blue,
               ),
             ),
@@ -604,7 +604,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    file['name']! as String,
+                    file['name']!,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
@@ -618,7 +618,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
               ),
             ),
             Text(
-              file['date']! as String,
+              file['date']!,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,

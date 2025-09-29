@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/models/file_model.dart';
+import '../../../../core/models/api_response_models.dart';
 
 part 'file_api_service.g.dart';
 
@@ -36,11 +37,12 @@ abstract class FileApiService {
   Future<FileModel> getFileById(@Path('id') String fileId);
 
   @GET('${ApiConstants.downloadUrl}/{key}')
-  Future<Response<ResponseBody>> downloadFile(@Path('key') String fileKey);
+  @DioResponseType(ResponseType.bytes)
+  Future<HttpResponse<List<int>>> downloadFile(@Path('key') String fileKey);
 
   // File Upload Flow
   @POST(ApiConstants.uploadUrl)
-  Future<Map<String, dynamic>> getUploadUrl(@Body() Map<String, dynamic> uploadRequest);
+  Future<UploadUrlResponse> getUploadUrl(@Body() Map<String, dynamic> uploadRequest);
 
   @POST(ApiConstants.files)
   Future<FileModel> createFileRecord(@Body() Map<String, dynamic> fileData);
@@ -56,7 +58,7 @@ abstract class FileApiService {
 
   // File Sharing
   @POST('${ApiConstants.files}/{id}/share')
-  Future<Map<String, dynamic>> shareFile(
+  Future<MapResponse> shareFile(
     @Path('id') String fileId,
     @Body() Map<String, dynamic> shareData,
   );
@@ -73,17 +75,17 @@ abstract class FileApiService {
 
   // File Statistics
   @GET('${ApiConstants.files}/stats')
-  Future<Map<String, dynamic>> getFileStats();
+  Future<StatsResponse> getFileStats();
 
   @PUT('${ApiConstants.files}/{id}/download-count')
   Future<void> incrementDownloadCount(@Path('id') String fileId);
 
   // Bulk Operations
   @POST('${ApiConstants.files}/bulk-delete')
-  Future<Map<String, dynamic>> bulkDeleteFiles(@Body() List<String> fileIds);
+  Future<BulkOperationResponse> bulkDeleteFiles(@Body() List<String> fileIds);
 
   @POST('${ApiConstants.files}/bulk-share')
-  Future<Map<String, dynamic>> bulkShareFiles(
+  Future<BulkOperationResponse> bulkShareFiles(
     @Body() Map<String, dynamic> bulkShareData,
   );
 

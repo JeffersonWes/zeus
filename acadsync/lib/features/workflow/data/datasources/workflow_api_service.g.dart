@@ -821,7 +821,7 @@ class _WorkflowApiService implements WorkflowApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> getRequestStats({
+  Future<StatsResponse> getRequestStats({
     String? type,
     String? period,
   }) async {
@@ -833,7 +833,7 @@ class _WorkflowApiService implements WorkflowApiService {
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<StatsResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -850,10 +850,9 @@ class _WorkflowApiService implements WorkflowApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late StatsResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = StatsResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -862,13 +861,13 @@ class _WorkflowApiService implements WorkflowApiService {
   }
 
   @override
-  Future<Map<String, dynamic>> getSubstitutionStats({String? period}) async {
+  Future<StatsResponse> getSubstitutionStats({String? period}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'period': period};
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Map<String, dynamic>>(Options(
+    final _options = _setStreamType<StatsResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -885,10 +884,9 @@ class _WorkflowApiService implements WorkflowApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Map<String, dynamic> _value;
+    late StatsResponse _value;
     try {
-      _value = _result.data!.map((k, dynamic v) =>
-          MapEntry(k, dynamic.fromJson(v as Map<String, dynamic>)));
+      _value = StatsResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

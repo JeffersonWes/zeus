@@ -1,8 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 import '../../../../core/constants/api_constants.dart';
-import '../../../../core/models/substitution_model.dart';
 import '../../../../core/models/request_model.dart';
+import '../../../../core/models/substitution_model.dart';
+import '../../../../core/models/api_response_models.dart';
 
 part 'workflow_api_service.g.dart';
 
@@ -61,7 +62,7 @@ abstract class WorkflowApiService {
   Future<void> deleteSubstitution(@Path('id') String substitutionId);
 
   // Request Management (On-duty & Leave)
-  @GET('${ApiConstants.onDutyRequests}')
+  @GET(ApiConstants.onDutyRequests)
   Future<List<Request>> getOnDutyRequests({
     @Query('student_id') String? studentId,
     @Query('section_id') String? sectionId,
@@ -70,7 +71,7 @@ abstract class WorkflowApiService {
     @Query('limit') int? limit,
   });
 
-  @GET('${ApiConstants.leaveRequests}')
+  @GET(ApiConstants.leaveRequests)
   Future<List<Request>> getLeaveRequests({
     @Query('student_id') String? studentId,
     @Query('section_id') String? sectionId,
@@ -103,10 +104,10 @@ abstract class WorkflowApiService {
   @GET('/api/v1/requests/{id}')
   Future<Request> getRequestById(@Path('id') String requestId);
 
-  @POST('${ApiConstants.onDutyRequests}')
+  @POST(ApiConstants.onDutyRequests)
   Future<Request> createOnDutyRequest(@Body() Map<String, dynamic> requestData);
 
-  @POST('${ApiConstants.leaveRequests}')
+  @POST(ApiConstants.leaveRequests)
   Future<Request> createLeaveRequest(@Body() Map<String, dynamic> requestData);
 
   @PUT('/api/v1/requests/{id}')
@@ -132,14 +133,14 @@ abstract class WorkflowApiService {
 
   // Request Statistics
   @GET('/api/v1/requests/stats')
-  Future<Map<String, dynamic>> getRequestStats({
+  Future<StatsResponse> getRequestStats({
     @Query('type') String? type,
     @Query('period') String? period, // today, week, month
   });
 
   // Substitution Statistics
   @GET('${ApiConstants.substitutions}/stats')
-  Future<Map<String, dynamic>> getSubstitutionStats({
+  Future<StatsResponse> getSubstitutionStats({
     @Query('period') String? period,
   });
 }
