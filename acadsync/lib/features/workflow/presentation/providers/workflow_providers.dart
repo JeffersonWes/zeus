@@ -257,3 +257,160 @@ class StatsFilters {
   @override
   int get hashCode => type.hashCode ^ period.hashCode;
 }
+
+// Substitution State Notifier
+final substitutionNotifierProvider = StateNotifierProvider<SubstitutionNotifier, WorkflowState>((ref) {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return SubstitutionNotifier(repository, ref);
+});
+
+class SubstitutionNotifier extends StateNotifier<WorkflowState> {
+  final WorkflowRepository _repository;
+  final Ref _ref;
+
+  SubstitutionNotifier(this._repository, this._ref) : super(const WorkflowState());
+
+  Future<void> createSubstitution({
+    required DateTime date,
+    required int period,
+    required String sectionId,
+    required String subjectId,
+    String? substituteTeacherId,
+    required String reason,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      final substitutionData = {
+        'date': date.toIso8601String(),
+        'period': period,
+        'section_id': sectionId,
+        'subject_id': subjectId,
+        if (substituteTeacherId != null) 'substitute_teacher_id': substituteTeacherId,
+        'reason': reason,
+      };
+      
+      await _repository.createSubstitution(substitutionData);
+      
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Substitution created successfully',
+      );
+      
+      // Refresh substitutions list
+      _ref.invalidate(substitutionsProvider);
+      _ref.invalidate(mySubstitutionsProvider);
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  void clearMessages() {
+    state = state.copyWith(
+      successMessage: null,
+      error: null,
+    );
+  }
+}
+
+// Request State Notifier
+final requestNotifierProvider = StateNotifierProvider<RequestNotifier, WorkflowState>((ref) {
+  final repository = ref.watch(workflowRepositoryProvider);
+  return RequestNotifier(repository, ref);
+});
+
+class RequestNotifier extends StateNotifier<WorkflowState> {
+  final WorkflowRepository _repository;
+  final Ref _ref;
+
+  RequestNotifier(this._repository, this._ref) : super(const WorkflowState());
+
+  Future<void> approveRequest({
+    required String requestId,
+    String? comments,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      await _repository.approveRequest(requestId, {'comments': comments ?? ''});
+      
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Request approved successfully',
+      );
+      
+      // Refresh requests
+      _ref.invalidate(allRequestsProvider);
+      _ref.invalidate(myRequestsProvider);
+      _ref.invalidate(pendingApprovalRequestsProvider);
+      _ref.invalidate(requestByIdProvider);
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  Future<void> rejectRequest({
+    required String requestId,
+    required String reason,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      await _repository.rejectRequest(requestId, {'reason': reason});
+      
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Request rejected',
+      );
+      
+      // Refresh requests
+      _ref.invalidate(allRequestsProvider);
+      _ref.invalidate(myRequestsProvider);
+      _ref.invalidate(pendingApprovalRequestsProvider);
+      _ref.invalidate(requestByIdProvider);
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  void clearMessages() {
+    state = state.copyWith(
+      successMessage: null,
+      error: null,
+    );
+  }
+}
+
+// Workflow State
+class WorkflowState {
+  final bool isLoading;
+  final String? error;
+  final String? successMessage;
+
+  const WorkflowState({
+    this.isLoading = false,
+    this.error,
+    this.successMessage,
+  });
+
+  WorkflowState copyWith({
+    bool? isLoading,
+    String? error,
+    String? successMessage,
+  }) {
+    return WorkflowState(
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+      successMessage: successMessage,
+    );
+  }
+}

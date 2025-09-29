@@ -8,6 +8,10 @@ import 'core/constants/app_constants.dart';
 import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/storage_service.dart';
+import 'core/services/websocket_provider.dart';
+import 'core/widgets/websocket_status_indicator.dart';
+import 'core/models/auth_models.dart';
+import 'features/auth/presentation/providers/auth_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,11 +59,40 @@ void main() async {
   );
 }
 
-class AcadSyncApp extends ConsumerWidget {
+class AcadSyncApp extends ConsumerStatefulWidget {
   const AcadSyncApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AcadSyncApp> createState() => _AcadSyncAppState();
+}
+
+class _AcadSyncAppState extends ConsumerState<AcadSyncApp> {
+  @override
+  void initState() {
+    super.initState();
+    // Initialize WebSocket connection when app starts
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeWebSocket();
+    });
+  }
+
+  void _initializeWebSocket() {
+    // Listen to auth state changes
+    ref.listen<AuthState>(authProvider, (previous, next) {
+      final webSocketService = ref.read(webSocketServiceProvider);
+      
+      if (next.isAuthenticated) {
+        // Connect WebSocket when user is authenticated
+        webSocketService.connect();
+      } else {
+        // Disconnect WebSocket when user logs out
+        webSocketService.disconnect();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
 
@@ -83,14 +116,16 @@ class AcadSyncApp extends ConsumerWidget {
       
       // Builder for global configurations
       builder: (context, child) {
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: MediaQuery.of(context).textScaler.clamp(
-              minScaleFactor: 0.8,
-              maxScaleFactor: 1.2,
+        return WebSocketStatusSnackbar(
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: MediaQuery.of(context).textScaler.clamp(
+                minScaleFactor: 0.8,
+                maxScaleFactor: 1.2,
+              ),
             ),
+            child: child ?? const SizedBox.shrink(),
           ),
-          child: child ?? const SizedBox.shrink(),
         );
       },
     );

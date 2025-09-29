@@ -23,6 +23,9 @@ final departmentsProvider = FutureProvider<List<Department>>((ref) async {
   return repository.getDepartments();
 });
 
+// Alias for admin screens
+final allDepartmentsProvider = departmentsProvider;
+
 final departmentByIdProvider = FutureProvider.family<Department, String>((ref, departmentId) async {
   final repository = ref.watch(academicRepositoryProvider);
   return repository.getDepartmentById(departmentId);
@@ -125,4 +128,132 @@ class SubjectFilters {
   @override
   int get hashCode => 
       departmentId.hashCode ^ year.hashCode ^ semester.hashCode ^ type.hashCode;
+}
+
+// Department Management State Notifier
+final departmentNotifierProvider = StateNotifierProvider<DepartmentNotifier, DepartmentManagementState>((ref) {
+  final repository = ref.watch(academicRepositoryProvider);
+  return DepartmentNotifier(repository, ref);
+});
+
+class DepartmentNotifier extends StateNotifier<DepartmentManagementState> {
+  final AcademicRepository _repository;
+  final Ref _ref;
+
+  DepartmentNotifier(this._repository, this._ref) : super(const DepartmentManagementState());
+
+  Future<void> createDepartment({
+    required String name,
+    String? code,
+    String? description,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      final departmentData = <String, dynamic>{
+        'name': name,
+        if (code != null) 'code': code,
+        if (description != null) 'description': description,
+      };
+      
+      await _repository.createDepartment(departmentData);
+      
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Department created successfully',
+      );
+      
+      // Refresh departments list
+      _ref.invalidate(departmentsProvider);
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  Future<void> updateDepartment({
+    required String id,
+    required String name,
+    String? code,
+    String? description,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      final departmentData = <String, dynamic>{
+        'name': name,
+        if (code != null) 'code': code,
+        if (description != null) 'description': description,
+      };
+      
+      await _repository.updateDepartment(id, departmentData);
+      
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Department updated successfully',
+      );
+      
+      // Refresh departments list
+      _ref.invalidate(departmentsProvider);
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  Future<void> deleteDepartment(String id) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      await _repository.deleteDepartment(id);
+      
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Department deleted successfully',
+      );
+      
+      // Refresh departments list
+      _ref.invalidate(departmentsProvider);
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  void clearMessages() {
+    state = state.copyWith(
+      successMessage: null,
+      error: null,
+    );
+  }
+}
+
+class DepartmentManagementState {
+  final bool isLoading;
+  final String? error;
+  final String? successMessage;
+
+  const DepartmentManagementState({
+    this.isLoading = false,
+    this.error,
+    this.successMessage,
+  });
+
+  DepartmentManagementState copyWith({
+    bool? isLoading,
+    String? error,
+    String? successMessage,
+  }) {
+    return DepartmentManagementState(
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+      successMessage: successMessage,
+    );
+  }
 }

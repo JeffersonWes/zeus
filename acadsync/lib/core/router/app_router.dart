@@ -14,10 +14,22 @@ import '../../features/dashboard/presentation/screens/student_requests_screen.da
 import '../../features/dashboard/presentation/screens/student_files_screen.dart';
 import '../../features/dashboard/presentation/screens/teacher_dashboard.dart';
 import '../../features/dashboard/presentation/screens/admin_dashboard.dart';
+import '../../features/admin/presentation/screens/admin_users_screen.dart';
+import '../../features/admin/presentation/screens/admin_departments_screen.dart';
+import '../../features/admin/presentation/screens/admin_timetable_screen.dart';
+import '../../features/admin/presentation/screens/admin_analytics_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/workflow/presentation/screens/create_request_screen.dart'
     show CreateRequestScreen;
+import '../../features/workflow/presentation/screens/create_substitution_screen.dart';
+import '../../features/workflow/presentation/screens/request_detail_screen.dart';
+import '../../features/workflow/presentation/screens/substitution_detail_screen.dart';
+import '../../features/workflow/presentation/screens/teacher_requests_management_screen.dart';
+import '../../features/teacher/presentation/screens/teacher_classes_screen.dart';
+import '../../features/teacher/presentation/screens/teacher_substitutions_screen.dart';
+import '../../features/teacher/presentation/screens/teacher_files_screen.dart';
+import '../../features/files/presentation/screens/file_detail_screen.dart';
 import '../../features/files/presentation/screens/upload_file_screen.dart' show UploadFileScreen;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -307,53 +319,15 @@ extension GoRouterExtension on GoRouter {
 }
 
 
-class TeacherClassesScreen extends StatelessWidget {
-  const TeacherClassesScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Teacher Classes')));
-}
-
-class TeacherSubstitutionsScreen extends StatelessWidget {
-  const TeacherSubstitutionsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Teacher Substitutions')));
-}
+// TeacherClassesScreen, TeacherSubstitutionsScreen, TeacherFilesScreen are now imported from features/teacher/presentation/screens/
 
 class TeacherRequestsScreen extends StatelessWidget {
   const TeacherRequestsScreen({super.key});
   @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Teacher Requests')));
+  Widget build(BuildContext context) => const TeacherRequestsManagementScreen();
 }
 
-class TeacherFilesScreen extends StatelessWidget {
-  const TeacherFilesScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Teacher Files')));
-}
-
-class AdminUsersScreen extends StatelessWidget {
-  const AdminUsersScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Admin Users')));
-}
-
-class AdminDepartmentsScreen extends StatelessWidget {
-  const AdminDepartmentsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Admin Departments')));
-}
-
-class AdminTimetableScreen extends StatelessWidget {
-  const AdminTimetableScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Admin Timetable')));
-}
-
-class AdminAnalyticsScreen extends StatelessWidget {
-  const AdminAnalyticsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Admin Analytics')));
-}
+// Admin screens are now imported from features/admin/presentation/screens/
 
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
@@ -406,18 +380,7 @@ class FileDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(body: Center(child: Text('File Detail: $fileId')));
 }
 
-class CreateSubstitutionScreen extends StatelessWidget {
-  const CreateSubstitutionScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Create Substitution')));
-}
-
-class CreateRequestScreen extends StatelessWidget {
-  final String requestType;
-  const CreateRequestScreen({super.key, required this.requestType});
-  @override
-  Widget build(BuildContext context) => Scaffold(body: Center(child: Text('Create $requestType Request')));
-}
+// CreateSubstitutionScreen and CreateRequestScreen are now imported from features/workflow/presentation/screens/
 
 class UploadFileScreen extends StatelessWidget {
   const UploadFileScreen({super.key});

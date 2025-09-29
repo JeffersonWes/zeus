@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/websocket_status_indicator.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../schedule/presentation/providers/schedule_providers.dart';
 import '../../../workflow/presentation/providers/workflow_providers.dart';
@@ -49,6 +50,8 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                 ],
               ),
               actions: [
+                const WebSocketStatusIndicator(showLabel: false),
+                const SizedBox(width: 8),
                 NotificationBadge(
                   count: 3, // Mock notification count
                   onTap: () {
