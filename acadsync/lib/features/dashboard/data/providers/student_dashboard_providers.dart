@@ -8,11 +8,15 @@ class StudentFilesFilters {
   final String? type;
   final String? visibility;
   final bool onlyShared;
+  final String? sectionId;
+  final String? departmentId;
 
   const StudentFilesFilters({
     this.type,
     this.visibility,
     this.onlyShared = false,
+    this.sectionId,
+    this.departmentId,
   });
 
   @override
@@ -22,29 +26,62 @@ class StudentFilesFilters {
           runtimeType == other.runtimeType &&
           type == other.type &&
           visibility == other.visibility &&
-          onlyShared == other.onlyShared;
+          onlyShared == other.onlyShared &&
+          sectionId == other.sectionId &&
+          departmentId == other.departmentId;
 
   @override
-  int get hashCode => type.hashCode ^ visibility.hashCode ^ onlyShared.hashCode;
+  int get hashCode =>
+      type.hashCode ^
+      visibility.hashCode ^
+      onlyShared.hashCode ^
+      sectionId.hashCode ^
+      departmentId.hashCode;
+}
+
+class StudentFileSearchParams {
+  final String query;
+  final StudentFilesFilters filters;
+
+  const StudentFileSearchParams({
+    required this.query,
+    required this.filters,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StudentFileSearchParams &&
+          runtimeType == other.runtimeType &&
+          query == other.query &&
+          filters == other.filters;
+
+  @override
+  int get hashCode => query.hashCode ^ filters.hashCode;
 }
 
 final studentFilesProvider = FutureProvider.family<List<FileModel>, StudentFilesFilters>((ref, filters) async {
   final repository = ref.watch(fileRepositoryProvider);
   final user = ref.watch(currentUserProvider);
 
-  if (filters.onlyShared) {
-    return repository.getSharedFiles(type: filters.type);
+  try {
+    if (filters.onlyShared) {
+      return repository.getSharedFiles(type: filters.type);
+    }
+
+    final sectionId = filters.sectionId ?? user?.profile?.sectionId;
+    final departmentId = filters.departmentId ?? user?.profile?.departmentId;
+
+    return repository.getFiles(
+      type: filters.type,
+      visibility: filters.visibility,
+      sectionId: sectionId,
+      departmentId: departmentId,
+    );
+  } catch (e) {
+    print('Error fetching files: $e');
+    rethrow;
   }
-
-  final sectionId = user?.profile?.sectionId;
-  final departmentId = user?.profile?.departmentId;
-
-  return repository.getFiles(
-    type: filters.type,
-    visibility: filters.visibility,
-    sectionId: sectionId,
-    departmentId: departmentId,
-  );
 });
 
 final studentRecentFilesProvider = FutureProvider<List<FileModel>>((ref) async {
@@ -52,10 +89,37 @@ final studentRecentFilesProvider = FutureProvider<List<FileModel>>((ref) async {
   return repository.getMyFiles();
 });
 
-final studentFileSearchProvider = FutureProvider.family<List<FileModel>, String>((ref, query) async {
+final studentFileSearchProvider =
+    FutureProvider.family<List<FileModel>, StudentFileSearchParams>((ref, params) async {
   final repository = ref.watch(fileRepositoryProvider);
-  if (query.trim().isEmpty) {
-    return repository.getMyFiles();
+  final query = params.query.trim();
+  final filters = params.filters;
+
+  if (query.isEmpty) {
+    if (filters.onlyShared) {
+      return repository.getSharedFiles(type: filters.type);
+    }
+    return repository.getFiles(
+      type: filters.type,
+      visibility: filters.visibility,
+      sectionId: filters.sectionId,
+      departmentId: filters.departmentId,
+    );
   }
-  return repository.searchFiles(query: query.trim());
+
+  if (filters.onlyShared) {
+    final sharedFiles = await repository.getSharedFiles(type: filters.type);
+    final lower = query.toLowerCase();
+    return sharedFiles
+        .where((file) => file.originalName.toLowerCase().contains(lower))
+        .toList();
+  }
+
+  return repository.searchFiles(
+    query: query,
+    type: filters.type,
+    visibility: filters.visibility,
+    sectionId: filters.sectionId,
+    departmentId: filters.departmentId,
+  );
 });

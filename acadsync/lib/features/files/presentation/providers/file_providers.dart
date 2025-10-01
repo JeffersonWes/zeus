@@ -1,73 +1,60 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// Placeholder providers for file management
-// TODO: Implement actual file providers when file repository is ready
+import '../../../../core/models/file_model.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../data/providers/file_providers.dart';
 
-// File by ID provider
-final fileByIdProvider = FutureProvider.family<FileModel, String>((ref, fileId) async {
-  // TODO: Implement actual file fetching
-  return FileModel(
-    id: fileId,
-    name: 'Sample File.pdf',
-    type: 'pdf',
-    size: 1024000,
-    category: 'notes',
-    createdAt: DateTime.now(),
-    uploaderName: 'Teacher Name',
-    uploaderRole: 'Teacher',
-  );
-});
-
-// My files provider
-final myFilesProvider = FutureProvider.family<List<FileModel>, MyFilesFilters>((ref, filters) async {
-  // TODO: Implement actual file fetching
-  return [];
-});
-
-// Filter class
 class MyFilesFilters {
-  final String? category;
+  final String? type;
+  final String? visibility;
 
-  const MyFilesFilters({this.category});
+  const MyFilesFilters({this.type, this.visibility});
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is MyFilesFilters &&
           runtimeType == other.runtimeType &&
-          category == other.category;
+          type == other.type &&
+          visibility == other.visibility;
 
   @override
-  int get hashCode => category.hashCode;
+  int get hashCode => Object.hash(type, visibility);
 }
 
-// Placeholder file model
-class FileModel {
-  final String id;
-  final String name;
-  final String? type;
-  final int? size;
-  final String? category;
-  final DateTime createdAt;
-  final String? uploaderName;
-  final String? uploaderRole;
-  final String? description;
-  final List<String>? sharedWithSections;
-  final int? downloadCount;
-  final int? viewCount;
+/// Provider to fetch files uploaded by the current user (teacher).
+final myFilesProvider = FutureProvider.family<List<FileModel>, MyFilesFilters>((ref, filters) async {
+  final repository = ref.watch(fileRepositoryProvider);
+  return repository.getMyFiles(
+    type: filters.type,
+    visibility: filters.visibility,
+  );
+});
 
-  FileModel({
-    required this.id,
-    required this.name,
-    this.type,
-    this.size,
-    this.category,
-    required this.createdAt,
-    this.uploaderName,
-    this.uploaderRole,
-    this.description,
-    this.sharedWithSections,
-    this.downloadCount,
-    this.viewCount,
-  });
-}
+/// Provider to fetch files shared with the current teacher.
+final sharedFilesProvider = FutureProvider<List<FileModel>>((ref) async {
+  final repository = ref.watch(fileRepositoryProvider);
+  return repository.getSharedFiles();
+});
+
+/// Provider to fetch a single file detail by ID.
+final fileByIdProvider = FutureProvider.family<FileModel, String>((ref, fileId) async {
+  final repository = ref.watch(fileRepositoryProvider);
+  return repository.getFileById(fileId);
+});
+
+/// Provider to resolve uploader name when not included in file payload.
+final fileUploaderNameProvider = FutureProvider.family<String?, String>((ref, userId) async {
+  if (userId.isEmpty || userId == 'unknown') {
+    return null;
+  }
+
+  final authRepository = ref.watch(authRepositoryProvider);
+
+  try {
+    final user = await authRepository.getUserById(userId);
+    return user.name;
+  } catch (e) {
+    return null;
+  }
+});

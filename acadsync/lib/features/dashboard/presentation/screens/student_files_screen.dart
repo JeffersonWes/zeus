@@ -1,11 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:universal_io/io.dart' show Platform;
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/file_model.dart';
+import '../../../../core/services/download_manager.dart';
+import '../../../../core/services/file_opener_service.dart';
 import '../../data/providers/student_dashboard_providers.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../files/data/providers/file_providers.dart';
+import '../../../files/presentation/providers/file_providers.dart'
+    as file_presentation_providers;
 import '../widgets/dashboard_card.dart';
 
 class StudentFilesScreen extends ConsumerStatefulWidget {
@@ -18,7 +28,7 @@ class StudentFilesScreen extends ConsumerStatefulWidget {
 class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
   final TextEditingController _searchController = TextEditingController();
   String? _selectedType;
-  String? _selectedVisibility = 'section';
+  String? _selectedVisibility;
   bool _sharedOnly = false;
   String _sortOption = 'recent';
 
@@ -30,19 +40,31 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider);
+    final hasSection = user?.profile?.sectionId != null;
+    final hasDepartment = user?.profile?.departmentId != null;
+
     final query = _searchController.text.trim();
+    String? visibility = _sharedOnly ? null : _selectedVisibility;
+
+    if (visibility == 'section' && !hasSection) {
+      visibility = null;
+    } else if (visibility == 'department' && !hasDepartment) {
+      visibility = null;
+    }
+
     final filters = StudentFilesFilters(
       type: _selectedType,
-      visibility: _sharedOnly ? null : _selectedVisibility,
+      visibility: visibility,
       onlyShared: _sharedOnly,
+      sectionId: user?.profile?.sectionId,
+      departmentId: user?.profile?.departmentId,
     );
 
-    final searchProvider = studentFileSearchProvider(query);
-    final filesProvider = studentFilesProvider(filters);
-
+    final searchParams = StudentFileSearchParams(query: query, filters: filters);
     final filesAsync = query.isNotEmpty
-        ? ref.watch(searchProvider)
-        : ref.watch(filesProvider);
+        ? ref.watch(studentFileSearchProvider(searchParams))
+        : ref.watch(studentFilesProvider(filters));
 
     return Scaffold(
       appBar: AppBar(
@@ -52,9 +74,9 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
             icon: const Icon(Icons.refresh),
             onPressed: () {
               if (query.isNotEmpty) {
-                ref.invalidate(searchProvider);
+                ref.invalidate(studentFileSearchProvider(searchParams));
               } else {
-                ref.invalidate(filesProvider);
+                ref.invalidate(studentFilesProvider(filters));
               }
             },
           ),
@@ -78,7 +100,12 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
               children: [
                 _buildSearchField(),
                 const SizedBox(height: 12),
-                _buildFilterRow(),
+                _buildFilterRow(
+                  hasSection,
+                  hasDepartment,
+                  sectionName: user?.profile?.sectionName,
+                  departmentName: user?.profile?.departmentName,
+                ),
                 const SizedBox(height: 12),
                 _buildAdditionalFilters(),
               ],
@@ -97,11 +124,13 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
                 return RefreshIndicator(
                   onRefresh: () async {
                     if (query.isNotEmpty) {
-                      ref.invalidate(searchProvider);
-                      await ref.read(searchProvider.future);
+                      final provider = studentFileSearchProvider(searchParams);
+                      ref.invalidate(provider);
+                      await ref.read(provider.future);
                     } else {
-                      ref.invalidate(filesProvider);
-                      await ref.read(filesProvider.future);
+                      final provider = studentFilesProvider(filters);
+                      ref.invalidate(provider);
+                      await ref.read(provider.future);
                     }
                   },
                   child: ListView.builder(
@@ -115,7 +144,8 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stack) => _buildErrorState(error.toString(), filters, query),
+              error: (error, stack) =>
+                  _buildErrorState(error.toString(), filters, searchParams),
             ),
           ),
         ],
@@ -147,7 +177,12 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
     );
   }
 
-  Widget _buildFilterRow() {
+  Widget _buildFilterRow(
+    bool hasSection,
+    bool hasDepartment, {
+    String? sectionName,
+    String? departmentName,
+  }) {
     return Row(
       children: [
         Expanded(
@@ -156,7 +191,9 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
             decoration: const InputDecoration(
               labelText: 'Type',
               border: OutlineInputBorder(),
+              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
+            isExpanded: true,
             items: const [
               DropdownMenuItem<String?>(value: null, child: Text('All types')),
               DropdownMenuItem<String?>(value: 'assignment', child: Text('Assignments')),
@@ -178,15 +215,51 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
             decoration: const InputDecoration(
               labelText: 'Visibility',
               border: OutlineInputBorder(),
+              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
-            items: const [
-              DropdownMenuItem<String?>(value: null, child: Text('All visibility')),
-              DropdownMenuItem<String?>(value: 'public', child: Text('Public')),
-              DropdownMenuItem<String?>(value: 'section', child: Text('Section')),
-              DropdownMenuItem<String?>(value: 'department', child: Text('Department')),
-              DropdownMenuItem<String?>(value: 'private', child: Text('Private')),
+            isExpanded: true,
+            items: [
+              const DropdownMenuItem<String?>(value: null, child: Text('All')),
+              const DropdownMenuItem<String?>(value: 'public', child: Text('Public')),
+              DropdownMenuItem<String?>(
+                value: 'section',
+                enabled: hasSection,
+                child: Text(
+                  hasSection
+                      ? 'Section (${sectionName?.isNotEmpty == true ? sectionName : 'My Section'})'
+                      : 'Section (N/A)',
+                ),
+              ),
+              DropdownMenuItem<String?>(
+                value: 'department',
+                enabled: hasDepartment,
+                child: Text(
+                  hasDepartment
+                      ? 'Dept (${departmentName?.isNotEmpty == true ? departmentName : 'My Department'})'
+                      : 'Dept (N/A)',
+                ),
+              ),
+              const DropdownMenuItem<String?>(value: 'private', child: Text('Private')),
             ],
             onChanged: (value) {
+              if (value == 'section' && !hasSection) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Section visibility requires a section assignment. Showing all files instead.'),
+                  ),
+                );
+                return;
+              }
+
+              if (value == 'department' && !hasDepartment) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Department visibility requires a department assignment. Showing all files instead.'),
+                  ),
+                );
+                return;
+              }
+
               setState(() {
                 _selectedVisibility = value;
               });
@@ -250,6 +323,20 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
 
   Widget _buildFileCard(FileModel file) {
     final theme = Theme.of(context);
+    final fallbackName = _fallbackUploaderName(file.uploadedById);
+    final uploaderAsync = file.uploadedByName.isNotEmpty
+        ? null
+        : ref.watch(
+            file_presentation_providers.fileUploaderNameProvider(file.uploadedById),
+          );
+    final uploaderName = file.uploadedByName.isNotEmpty
+        ? file.uploadedByName
+        : uploaderAsync?.maybeWhen(
+              data: (name) => name?.isNotEmpty == true ? name! : fallbackName,
+              loading: () => 'Loading…',
+              orElse: () => fallbackName,
+            ) ??
+            fallbackName;
     return DashboardCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,7 +365,7 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Uploaded by ${file.uploadedByName} • ${_formatDate(file.createdAt)}',
+                      'Uploaded by $uploaderName • ${_formatDate(file.createdAt)}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -330,9 +417,21 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
           ],
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () => context.push('/file/${file.id}'),
-              child: const Text('Open'),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextButton.icon(
+                  onPressed: () => _downloadAndOpenFile(context, file),
+                  icon: const Icon(Icons.download),
+                  label: const Text('Download'),
+                ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: () => _openFileInBrowser(file),
+                  icon: const Icon(Icons.open_in_new),
+                  label: const Text('Open'),
+                ),
+              ],
             ),
           ),
         ],
@@ -381,31 +480,49 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
     );
   }
 
-  Widget _buildErrorState(String message, StudentFilesFilters filters, String query) {
+  Widget _buildErrorState(
+    String message,
+    StudentFilesFilters filters,
+    StudentFileSearchParams searchParams,
+  ) {
+    final query = searchParams.query.trim();
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.error_outline, size: 48, color: Colors.red),
-          const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            onPressed: () async {
-              if (query.isNotEmpty) {
-                final provider = studentFileSearchProvider(query);
-                ref.invalidate(provider);
-                await ref.read(provider.future);
-              } else {
-                final provider = studentFilesProvider(filters);
-                ref.invalidate(provider);
-                await ref.read(provider.future);
-              }
-            },
-            icon: const Icon(Icons.refresh),
-            label: const Text('Try Again'),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.defaultPadding),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 48, color: Colors.red),
+            const SizedBox(height: 12),
+            const Text(
+              'An unexpected error occurred. Please try again.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () async {
+                if (query.isNotEmpty) {
+                  final provider = studentFileSearchProvider(searchParams);
+                  ref.invalidate(provider);
+                  await ref.read(provider.future);
+                } else {
+                  final provider = studentFilesProvider(filters);
+                  ref.invalidate(provider);
+                  await ref.read(provider.future);
+                }
+              },
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try Again'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -427,4 +544,164 @@ class _StudentFilesScreenState extends ConsumerState<StudentFilesScreen> {
   String _formatDate(DateTime date) {
     return DateFormat('dd MMM yyyy').format(date);
   }
+
+  Future<void> _downloadAndOpenFile(BuildContext context, FileModel file) async {
+    final url = file.url;
+    if (url.isEmpty) {
+      _showSnack('File URL is unavailable.');
+      return;
+    }
+
+    final uri = Uri.tryParse(url);
+    if (uri == null) {
+      _showSnack('Invalid file URL.');
+      return;
+    }
+
+    if (kIsWeb) {
+      await _openFileInBrowser(file);
+      return;
+    }
+
+    if (!kIsWeb && (Platform.isAndroid || Platform.isLinux || Platform.isWindows)) {
+      final hasPermission = await _ensureStoragePermission();
+      if (!hasPermission) {
+        _showSnack('Storage permission is required to download files.');
+        return;
+      }
+    }
+
+    final downloadManager = ref.read(downloadManagerProvider);
+    final repository = ref.read(fileRepositoryProvider);
+    final progressNotifier = ValueNotifier<double?>(null);
+    final fileName = file.originalName.isNotEmpty ? file.originalName : file.name;
+
+    Future<void>? dialogFuture;
+
+    try {
+      dialogFuture = showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return ValueListenableBuilder<double?>(
+            valueListenable: progressNotifier,
+            builder: (context, value, _) {
+              final percent = value != null ? (value * 100).clamp(0, 100).toStringAsFixed(0) : null;
+              return AlertDialog(
+                title: const Text('Downloading file'),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LinearProgressIndicator(value: value),
+                    const SizedBox(height: 12),
+                    Text(percent != null ? '$percent%' : 'Preparing download...'),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      );
+
+      final savedPath = await downloadManager.downloadFile(
+        url: uri.toString(),
+        fileName: fileName,
+        fileId: file.id,
+        onProgress: (received, total) {
+          if (total > 0) {
+            progressNotifier.value = received / total;
+          }
+        },
+      );
+
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+      await dialogFuture;
+
+      try {
+        await repository.incrementDownloadCount(file.id);
+      } catch (e) {
+        debugPrint('Failed to increment download count: $e');
+      }
+
+      final opened = await FileOpenerService.openFile(savedPath);
+      if (!opened) {
+        _showSnack('File downloaded to $savedPath');
+      } else {
+        _showSnack('File opened successfully.');
+      }
+    } catch (e) {
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).maybePop();
+      }
+      if (dialogFuture != null) {
+        await dialogFuture;
+      }
+      _showSnack('Failed to download file. Please try again.');
+      debugPrint('Download error: $e');
+    } finally {
+      progressNotifier.dispose();
+    }
+  }
+
+  Future<void> _openFileInBrowser(FileModel file) async {
+    if (file.url.isEmpty) {
+      _showSnack('File URL is unavailable.');
+      return;
+    }
+
+    final uri = Uri.tryParse(file.url);
+    if (uri == null) {
+      _showSnack('Invalid file URL.');
+      return;
+    }
+
+    final launched = await launchUrl(
+      uri,
+      mode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
+    );
+
+    if (!launched) {
+      _showSnack('Unable to open file link.');
+    }
+  }
+
+  Future<bool> _ensureStoragePermission() async {
+    if (kIsWeb || Platform.isIOS || Platform.isMacOS) {
+      return true;
+    }
+
+    final status = await Permission.storage.status;
+    if (status.isGranted) {
+      return true;
+    }
+
+    final result = await Permission.storage.request();
+    if (result.isGranted) {
+      return true;
+    }
+
+    if (result.isPermanentlyDenied) {
+      await openAppSettings();
+    }
+    return false;
+  }
+
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  String _fallbackUploaderName(String uploaderId) {
+    if (uploaderId.isEmpty || uploaderId == 'unknown') {
+      return 'Unknown';
+    }
+    final prefix = uploaderId.length > 8 ? '${uploaderId.substring(0, 8)}…' : uploaderId;
+    return 'ID $prefix';
+  }
 }
+

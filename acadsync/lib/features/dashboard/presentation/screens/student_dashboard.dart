@@ -71,7 +71,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                       ),
                     ),
                   ),
-                  onPressed: () => context.go('/profile'),
+                  onPressed: () => context.push('/profile'),
                 ),
                 const SizedBox(width: 8),
               ],

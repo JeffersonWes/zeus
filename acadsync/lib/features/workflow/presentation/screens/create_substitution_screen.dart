@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../core/constants/app_constants.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../academic/presentation/providers/academic_providers.dart';
+import '../../../admin/presentation/providers/user_management_providers.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/workflow_providers.dart';
 
 class CreateSubstitutionScreen extends ConsumerStatefulWidget {
@@ -34,6 +36,33 @@ class _CreateSubstitutionScreenState extends ConsumerState<CreateSubstitutionScr
     final theme = Theme.of(context);
     final user = ref.watch(currentUserProvider);
     final departmentId = user?.profile?.departmentId;
+    final substitutionState = ref.watch(substitutionNotifierProvider);
+    final teachersAsync = ref.watch(usersByRoleProvider('teacher'));
+
+    ref.listen<WorkflowState>(substitutionNotifierProvider, (previous, next) {
+      if (!mounted) return;
+
+      if (next.error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(next.error!.replaceFirst('Exception: ', '')),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+        ref.read(substitutionNotifierProvider.notifier).clearMessages();
+      } else if (next.successMessage != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(next.successMessage!),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Theme.of(context).colorScheme.primary,
+          ),
+        );
+        ref.read(substitutionNotifierProvider.notifier).clearMessages();
+        Navigator.pop(context, true);
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -227,25 +256,68 @@ class _CreateSubstitutionScreenState extends ConsumerState<CreateSubstitutionScr
                 ),
               ),
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                value: _selectedSubstituteTeacherId,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.person),
-                  hintText: 'Select substitute teacher',
-                ),
-                items: const [
-                  DropdownMenuItem(
-                    value: null,
-                    child: Text('To be assigned by admin'),
-                  ),
-                  // TODO: Load teachers from API
-                ],
-                onChanged: (value) {
-                  setState(() {
-                    _selectedSubstituteTeacherId = value;
-                  });
+              teachersAsync.when(
+                data: (teachers) {
+                  final filteredTeachers = teachers
+                      .where((teacher) =>
+                          teacher.id != user?.id &&
+                          (departmentId == null ||
+                              teacher.profile?.departmentId == departmentId))
+                      .toList()
+                    ..sort((a, b) => a.name.compareTo(b.name));
+
+                  final items = <DropdownMenuItem<String?>>[
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('Assign later (auto)', overflow: TextOverflow.ellipsis),
+                    ),
+                    ...filteredTeachers.map(
+                      (teacher) => DropdownMenuItem<String?>(
+                        value: teacher.id,
+                        child: Text(
+                          teacher.name,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ];
+
+                  return DropdownButtonFormField<String?>(
+                    value: _selectedSubstituteTeacherId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.person),
+                      hintText: 'Select substitute teacher',
+                    ),
+                    items: items,
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedSubstituteTeacherId = value;
+                      });
+                    },
+                  );
                 },
+                loading: () => const LinearProgressIndicator(),
+                error: (_, __) => DropdownButtonFormField<String?>(
+                  value: _selectedSubstituteTeacherId,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.person),
+                    hintText: 'Failed to load teachers (assign later)',
+                  ),
+                  items: const [
+                    DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('Assign later (auto)'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedSubstituteTeacherId = value;
+                    });
+                  },
+                ),
               ),
               const SizedBox(height: 24),
 
@@ -279,11 +351,17 @@ class _CreateSubstitutionScreenState extends ConsumerState<CreateSubstitutionScr
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: _submitSubstitution,
-                  child: const Text(
-                    'Create Substitution Request',
-                    style: TextStyle(fontSize: 16),
-                  ),
+                  onPressed: substitutionState.isLoading ? null : _submitSubstitution,
+                  child: substitutionState.isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text(
+                          'Create Substitution Request',
+                          style: TextStyle(fontSize: 16),
+                        ),
                 ),
               ),
             ],
@@ -308,25 +386,28 @@ class _CreateSubstitutionScreenState extends ConsumerState<CreateSubstitutionScr
     }
   }
 
-  void _submitSubstitution() {
-    if (_formKey.currentState!.validate()) {
-      ref.read(substitutionNotifierProvider.notifier).createSubstitution(
-            date: _selectedDate,
-            period: _selectedPeriod,
-            sectionId: _selectedSectionId!,
-            subjectId: _selectedSubjectId!,
-            substituteTeacherId: _selectedSubstituteTeacherId,
-            reason: _reasonController.text.trim(),
-          );
+  Future<void> _submitSubstitution() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
 
+    if (_selectedSectionId == null || _selectedSubjectId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Substitution request created successfully'),
-          backgroundColor: Colors.green,
+          content: Text('Please select section and subject'),
+          behavior: SnackBarBehavior.floating,
         ),
       );
-
-      Navigator.pop(context);
+      return;
     }
+
+    await ref.read(substitutionNotifierProvider.notifier).createSubstitution(
+          date: _selectedDate,
+          period: _selectedPeriod,
+          sectionId: _selectedSectionId!,
+          subjectId: _selectedSubjectId!,
+          substituteTeacherId: _selectedSubstituteTeacherId,
+          reason: _reasonController.text.trim(),
+        );
   }
 }

@@ -49,8 +49,61 @@ class FileModel extends Equatable {
     this.expiresAt,
   });
 
-  factory FileModel.fromJson(Map<String, dynamic> json) => _$FileModelFromJson(json);
+  factory FileModel.fromJson(Map<String, dynamic> json) {
+    // Handle backend's simple FileInfo format
+    if (json.containsKey('key') && !json.containsKey('id')) {
+      final key = json['key'] as String? ?? '';
+      final uploaderId = _extractUploaderId(key);
+
+      return FileModel(
+        id: key,
+        name: key,
+        originalName: json['name'] as String? ?? key,
+        type: 'document',
+        mimeType: _inferMimeType(json['name'] as String? ?? key),
+        size: (json['size'] as num?)?.toInt() ?? 0,
+        url: json['download_url'] as String? ?? '',
+        uploadedById: uploaderId,
+        uploadedByName: '',
+        visibility: (json['visibility'] as String?)?.toLowerCase() ?? 'private',
+        createdAt: json['last_modified'] != null
+            ? DateTime.parse(json['last_modified'] as String)
+            : DateTime.now(),
+      );
+    }
+    return _$FileModelFromJson(json);
+  }
+  
   Map<String, dynamic> toJson() => _$FileModelToJson(this);
+  
+  static String _inferMimeType(String filename) {
+    final ext = filename.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'pdf':
+        return 'application/pdf';
+      case 'doc':
+      case 'docx':
+        return 'application/msword';
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'txt':
+        return 'text/plain';
+      default:
+        return 'application/octet-stream';
+    }
+  }
+
+  static String _extractUploaderId(String key) {
+    if (key.isEmpty) return 'unknown';
+    final segments = key.split('/');
+    if (segments.length >= 2 && segments[1].isNotEmpty) {
+      return segments[1];
+    }
+    return 'unknown';
+  }
 
   FileModel copyWith({
     String? id,

@@ -237,3 +237,24 @@ Map<String, dynamic> _$BulkScheduleRequestToJson(
     <String, dynamic>{
       'schedules': instance.schedules,
     };
+
+FileListResponse _$FileListResponseFromJson(Map<String, dynamic> json) =>
+    $checkedCreate(
+      'FileListResponse',
+      json,
+      ($checkedConvert) {
+        final val = FileListResponse(
+          files: $checkedConvert(
+              'files',
+              (v) => (v as List<dynamic>)
+                  .map((e) => FileModel.fromJson(e as Map<String, dynamic>))
+                  .toList()),
+        );
+        return val;
+      },
+    );
+
+Map<String, dynamic> _$FileListResponseToJson(FileListResponse instance) =>
+    <String, dynamic>{
+      'files': instance.files.map((e) => e.toJson()).toList(),
+    };

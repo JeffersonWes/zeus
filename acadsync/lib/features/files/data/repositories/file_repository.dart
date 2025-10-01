@@ -19,7 +19,7 @@ class FileRepository {
     int? limit,
   }) async {
     try {
-      return await _apiService.getFiles(
+      final response = await _apiService.getFiles(
         type: type,
         visibility: visibility,
         sectionId: sectionId,
@@ -28,6 +28,7 @@ class FileRepository {
         page: page,
         limit: limit,
       );
+      return response.files;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -38,10 +39,11 @@ class FileRepository {
     String? visibility,
   }) async {
     try {
-      return await _apiService.getMyFiles(
+      final response = await _apiService.getMyFiles(
         type: type,
         visibility: visibility,
       );
+      return response.files;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -51,7 +53,8 @@ class FileRepository {
     String? type,
   }) async {
     try {
-      return await _apiService.getSharedFiles(type: type);
+      final response = await _apiService.getSharedFiles(type: type);
+      return response.files;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -172,16 +175,19 @@ class FileRepository {
   Future<List<FileModel>> searchFiles({
     required String query,
     String? type,
+    String? visibility,
     String? sectionId,
     String? departmentId,
   }) async {
     try {
-      return await _apiService.searchFiles(
+      final response = await _apiService.searchFiles(
         query: query,
         type: type,
+        visibility: visibility,
         sectionId: sectionId,
         departmentId: departmentId,
       );
+      return response.files;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }

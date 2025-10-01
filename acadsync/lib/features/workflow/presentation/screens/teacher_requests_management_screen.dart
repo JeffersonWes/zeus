@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../core/constants/app_constants.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../core/models/request_model.dart';
+import '../../../../core/models/user_model.dart';
 import '../providers/workflow_providers.dart';
 import 'request_detail_screen.dart';
 
@@ -17,11 +21,12 @@ class _TeacherRequestsManagementScreenState
     extends ConsumerState<TeacherRequestsManagementScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final _statuses = const ['pending', 'approved', 'rejected'];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: _statuses.length, vsync: this);
   }
 
   @override
@@ -32,7 +37,7 @@ class _TeacherRequestsManagementScreenState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final currentUser = ref.watch(currentUserProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -48,22 +53,28 @@ class _TeacherRequestsManagementScreenState
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          _buildRequestList('pending'),
-          _buildRequestList('approved'),
-          _buildRequestList('rejected'),
-        ],
+        children: _statuses
+            .map((status) => _buildRequestList(status, currentUser))
+            .toList(),
       ),
     );
   }
 
-  Widget _buildRequestList(String status) {
-    final requestsAsync = ref.watch(pendingApprovalRequestsProvider(null));
+  Widget _buildRequestList(String status, User? currentUser) {
+    final isPending = status == 'pending';
+
+    final filters = RequestFilters(
+      status: isPending ? null : status,
+      sectionId: currentUser?.role == 'admin' ? null : currentUser?.profile?.tutorSection,
+    );
+
+    final requestsAsync = isPending
+        ? ref.watch(pendingApprovalRequestsProvider(null))
+        : ref.watch(allRequestsProvider(filters));
 
     return requestsAsync.when(
       data: (requests) {
-        // Filter by status
-        final filteredRequests = requests.where((r) => r.status == status).toList();
+        final filteredRequests = requests.where((request) => request.status == status).toList();
 
         if (filteredRequests.isEmpty) {
           return Center(
@@ -80,6 +91,10 @@ class _TeacherRequestsManagementScreenState
                   'No $status requests',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
+                const SizedBox(height: 8),
+                Text(currentUser?.role == 'admin'
+                    ? 'No $status requests found.'
+                    : 'No $status requests for your sections.'),
               ],
             ),
           );
@@ -87,9 +102,14 @@ class _TeacherRequestsManagementScreenState
 
         return RefreshIndicator(
           onRefresh: () async {
-            ref.invalidate(pendingApprovalRequestsProvider);
+            if (isPending) {
+              ref.invalidate(pendingApprovalRequestsProvider(null));
+            } else {
+              ref.invalidate(allRequestsProvider(filters));
+            }
           },
           child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppConstants.defaultPadding),
             itemCount: filteredRequests.length,
             itemBuilder: (context, index) {
@@ -109,7 +129,13 @@ class _TeacherRequestsManagementScreenState
             Text('Error: $error'),
             const SizedBox(height: 16),
             ElevatedButton(
-              onPressed: () => ref.invalidate(pendingApprovalRequestsProvider),
+              onPressed: () {
+                if (isPending) {
+                  ref.invalidate(pendingApprovalRequestsProvider(null));
+                } else {
+                  ref.invalidate(allRequestsProvider(filters));
+                }
+              },
               child: const Text('Retry'),
             ),
           ],
@@ -118,9 +144,7 @@ class _TeacherRequestsManagementScreenState
     );
   }
 
-  Widget _buildRequestCard(request) {
-    final theme = Theme.of(context);
-
+  Widget _buildRequestCard(Request request) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(

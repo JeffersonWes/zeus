@@ -22,7 +22,7 @@ class _FileApiService implements FileApiService {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<List<FileModel>> getFiles({
+  Future<FileListResponse> getFiles({
     String? type,
     String? visibility,
     String? sectionId,
@@ -44,7 +44,7 @@ class _FileApiService implements FileApiService {
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<FileModel>>(Options(
+    final _options = _setStreamType<FileListResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -60,12 +60,10 @@ class _FileApiService implements FileApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<FileModel> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late FileListResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) => FileModel.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = FileListResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -74,7 +72,7 @@ class _FileApiService implements FileApiService {
   }
 
   @override
-  Future<List<FileModel>> getMyFiles({
+  Future<FileListResponse> getMyFiles({
     String? type,
     String? visibility,
   }) async {
@@ -86,7 +84,7 @@ class _FileApiService implements FileApiService {
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<FileModel>>(Options(
+    final _options = _setStreamType<FileListResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -102,12 +100,10 @@ class _FileApiService implements FileApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<FileModel> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late FileListResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) => FileModel.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = FileListResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -116,13 +112,13 @@ class _FileApiService implements FileApiService {
   }
 
   @override
-  Future<List<FileModel>> getSharedFiles({String? type}) async {
+  Future<FileListResponse> getSharedFiles({String? type}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'type': type};
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<FileModel>>(Options(
+    final _options = _setStreamType<FileListResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -138,12 +134,10 @@ class _FileApiService implements FileApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<FileModel> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late FileListResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) => FileModel.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = FileListResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -605,9 +599,10 @@ class _FileApiService implements FileApiService {
   }
 
   @override
-  Future<List<FileModel>> searchFiles({
+  Future<FileListResponse> searchFiles({
     required String query,
     String? type,
+    String? visibility,
     String? sectionId,
     String? departmentId,
   }) async {
@@ -615,13 +610,14 @@ class _FileApiService implements FileApiService {
     final queryParameters = <String, dynamic>{
       r'q': query,
       r'type': type,
+      r'visibility': visibility,
       r'section_id': sectionId,
       r'department_id': departmentId,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<FileModel>>(Options(
+    final _options = _setStreamType<FileListResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -637,12 +633,10 @@ class _FileApiService implements FileApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<FileModel> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late FileListResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) => FileModel.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = FileListResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

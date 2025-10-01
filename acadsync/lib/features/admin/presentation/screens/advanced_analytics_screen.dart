@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../widgets/analytics_chart_card.dart';
 import '../widgets/stat_card.dart';
+import '../providers/user_management_providers.dart';
+import '../../../academic/presentation/providers/academic_providers.dart';
 
 class AdvancedAnalyticsScreen extends ConsumerStatefulWidget {
   const AdvancedAnalyticsScreen({super.key});
@@ -17,6 +19,8 @@ class _AdvancedAnalyticsScreenState extends ConsumerState<AdvancedAnalyticsScree
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final userStatsAsync = ref.watch(userStatsProvider);
+    final departmentStatsAsync = ref.watch(allDepartmentStatsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -40,7 +44,8 @@ class _AdvancedAnalyticsScreenState extends ConsumerState<AdvancedAnalyticsScree
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          // TODO: Refresh analytics data
+          ref.invalidate(userStatsProvider);
+          ref.invalidate(allDepartmentStatsProvider);
         },
         child: ListView(
           padding: const EdgeInsets.all(AppConstants.defaultPadding),
@@ -53,56 +58,61 @@ class _AdvancedAnalyticsScreenState extends ConsumerState<AdvancedAnalyticsScree
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: StatCard(
-                    title: 'Total Users',
-                    value: '1,234',
-                    icon: Icons.people,
-                    color: Colors.blue,
-                    trend: '+12%',
-                    trendUp: true,
+            userStatsAsync.when(
+              data: (stats) => Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatCard(
+                          title: 'Total Users',
+                          value: '${stats['total_users'] ?? 0}',
+                          icon: Icons.people,
+                          color: Colors.blue,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: StatCard(
+                          title: 'Active Users',
+                          value: '${stats['active_users'] ?? 0}',
+                          icon: Icons.trending_up,
+                          color: Colors.green,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: StatCard(
-                    title: 'Active Today',
-                    value: '856',
-                    icon: Icons.trending_up,
-                    color: Colors.green,
-                    trend: '+5%',
-                    trendUp: true,
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatCard(
+                          title: 'Students',
+                          value: '${stats['students'] ?? 0}',
+                          icon: Icons.school,
+                          color: Colors.orange,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: StatCard(
+                          title: 'Teachers',
+                          value: '${stats['teachers'] ?? 0}',
+                          icon: Icons.person,
+                          color: Colors.purple,
+                        ),
+                      ),
+                    ],
                   ),
+                ],
+              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text('Failed to load statistics: $error'),
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: StatCard(
-                    title: 'Requests',
-                    value: '342',
-                    icon: Icons.assignment,
-                    color: Colors.orange,
-                    trend: '-3%',
-                    trendUp: false,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: StatCard(
-                    title: 'Files Shared',
-                    value: '89',
-                    icon: Icons.insert_drive_file,
-                    color: Colors.purple,
-                    trend: '+18%',
-                    trendUp: true,
-                  ),
-                ),
-              ],
+              ),
             ),
             const SizedBox(height: 24),
 

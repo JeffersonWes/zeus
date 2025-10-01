@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'file_model.dart';
 
 part 'api_response_models.g.dart';
 
@@ -171,4 +172,17 @@ class BulkScheduleRequest {
       _$BulkScheduleRequestFromJson(json);
 
   Map<String, dynamic> toJson() => _$BulkScheduleRequestToJson(this);
+}
+
+/// Response wrapper for file list endpoints
+@JsonSerializable(genericArgumentFactories: true)
+class FileListResponse {
+  final List<FileModel> files;
+
+  FileListResponse({required this.files});
+
+  factory FileListResponse.fromJson(Map<String, dynamic> json) =>
+      _$FileListResponseFromJson(json);
+
+  Map<String, dynamic> toJson() => _$FileListResponseToJson(this);
 }

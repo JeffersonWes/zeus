@@ -110,6 +110,15 @@ class AuthRepository {
     }
   }
 
+  // Get user by ID
+  Future<User> getUserById(String userId) async {
+    try {
+      return await _apiService.getUserById(userId);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
   // Logout user
   Future<void> logout() async {
     try {

@@ -12,7 +12,7 @@ abstract class FileApiService {
 
   // File Management
   @GET(ApiConstants.files)
-  Future<List<FileModel>> getFiles({
+  Future<FileListResponse> getFiles({
     @Query('type') String? type,
     @Query('visibility') String? visibility,
     @Query('section_id') String? sectionId,
@@ -23,13 +23,13 @@ abstract class FileApiService {
   });
 
   @GET('${ApiConstants.files}/my')
-  Future<List<FileModel>> getMyFiles({
+  Future<FileListResponse> getMyFiles({
     @Query('type') String? type,
     @Query('visibility') String? visibility,
   });
 
   @GET('${ApiConstants.files}/shared')
-  Future<List<FileModel>> getSharedFiles({
+  Future<FileListResponse> getSharedFiles({
     @Query('type') String? type,
   });
 
@@ -91,9 +91,10 @@ abstract class FileApiService {
 
   // File Search
   @GET('${ApiConstants.files}/search')
-  Future<List<FileModel>> searchFiles({
+  Future<FileListResponse> searchFiles({
     @Query('q') required String query,
     @Query('type') String? type,
+    @Query('visibility') String? visibility,
     @Query('section_id') String? sectionId,
     @Query('department_id') String? departmentId,
   });

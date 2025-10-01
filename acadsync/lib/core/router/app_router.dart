@@ -253,7 +253,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/file/:id',
         name: 'file-detail',
         builder: (context, state) {
-          final id = state.pathParameters['id']!;
+          final id = Uri.decodeComponent(state.pathParameters['id']!);
           return FileDetailScreen(fileId: id);
         },
       ),

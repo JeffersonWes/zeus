@@ -24,12 +24,9 @@ class FileDetailScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.download),
-            onPressed: () => _downloadFile(context, ref),
-          ),
-          IconButton(
-            icon: const Icon(Icons.share),
-            onPressed: () {
-              // TODO: Implement share
+            onPressed: () async {
+              final file = await ref.read(fileByIdProvider(fileId).future);
+              _downloadFile(context, ref, file);
             },
           ),
         ],
@@ -55,7 +52,7 @@ class FileDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      file.name,
+                      file.originalName,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -69,7 +66,7 @@ class FileDetailScreen extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
-                        file.category ?? 'Other',
+                        file.type.toUpperCase(),
                         style: TextStyle(
                           color: theme.colorScheme.onSecondaryContainer,
                           fontWeight: FontWeight.bold,
@@ -90,8 +87,8 @@ class FileDetailScreen extends ConsumerWidget {
                       context,
                       'File Information',
                       [
-                        _buildInfoRow(Icons.insert_drive_file, 'File Type', file.type ?? 'Unknown'),
-                        _buildInfoRow(Icons.data_usage, 'Size', _formatFileSize(file.size ?? 0)),
+                        _buildInfoRow(Icons.insert_drive_file, 'File Type', file.type),
+                        _buildInfoRow(Icons.data_usage, 'Size', file.formattedSize),
                         _buildInfoRow(
                           Icons.calendar_today,
                           'Uploaded',
@@ -106,8 +103,7 @@ class FileDetailScreen extends ConsumerWidget {
                       context,
                       'Uploaded By',
                       [
-                        _buildInfoRow(Icons.person, 'Name', file.uploaderName ?? 'Unknown'),
-                        _buildInfoRow(Icons.badge, 'Role', file.uploaderRole ?? 'N/A'),
+                        _buildInfoRow(Icons.person, 'Name', file.uploadedByName),
                       ],
                     ),
                     const SizedBox(height: 24),
@@ -130,27 +126,16 @@ class FileDetailScreen extends ConsumerWidget {
                       const SizedBox(height: 24),
                     ],
 
-                    // Shared With
+                    // Visibility & Sharing
                     _buildInfoSection(
                       context,
-                      'Shared With',
+                      'Visibility',
                       [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              if (file.sharedWithSections != null)
-                                ...file.sharedWithSections!.map((section) => Chip(
-                                      label: Text(section),
-                                      avatar: const Icon(Icons.class_, size: 16),
-                                    )),
-                              if (file.sharedWithSections == null || file.sharedWithSections!.isEmpty)
-                                const Text('Not shared with any sections'),
-                            ],
-                          ),
-                        ),
+                        _buildInfoRow(Icons.visibility, 'Visibility', file.visibility.toUpperCase()),
+                        if (file.sectionId != null)
+                          _buildInfoRow(Icons.class_, 'Shared with Section', 'Yes'),
+                        if (file.departmentId != null)
+                          _buildInfoRow(Icons.apartment, 'Shared with Department', 'Yes'),
                       ],
                     ),
                     const SizedBox(height: 24),
@@ -163,12 +148,7 @@ class FileDetailScreen extends ConsumerWidget {
                         _buildInfoRow(
                           Icons.download,
                           'Downloads',
-                          '${file.downloadCount ?? 0}',
-                        ),
-                        _buildInfoRow(
-                          Icons.visibility,
-                          'Views',
-                          '${file.viewCount ?? 0}',
+                          '${file.downloadCount}',
                         ),
                       ],
                     ),
@@ -179,28 +159,10 @@ class FileDetailScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: ElevatedButton.icon(
-                            onPressed: () {
-                              // TODO: Implement download
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Downloading file...')),
-                              );
-                            },
+                            onPressed: () => _downloadFile(context, ref, file),
                             icon: const Icon(Icons.download),
                             label: const Text('Download'),
                             style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              // TODO: Implement share
-                            },
-                            icon: const Icon(Icons.share),
-                            label: const Text('Share'),
-                            style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 16),
                             ),
                           ),
@@ -338,70 +300,62 @@ class FileDetailScreen extends ConsumerWidget {
     }
   }
 
-  String _formatFileSize(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-  }
+  Future<void> _downloadFile(BuildContext context, WidgetRef ref, dynamic file) async {
+    final gcsService = GCSService();
+    final downloadManager = ref.read(downloadManagerProvider);
+    final navigator = Navigator.of(context, rootNavigator: true);
 
-  Future<void> _downloadFile(BuildContext context, WidgetRef ref) async {
     try {
-      final gcsService = GCSService();
-      final downloadManager = ref.read(downloadManagerProvider);
-      final fileAsync = await ref.read(fileByIdProvider(fileId).future);
-
       // Show progress dialog
       showDownloadProgressDialog(
         context: context,
-        fileId: fileId,
-        fileName: fileAsync.name,
+        fileId: file.id,
+        fileName: file.originalName,
       );
 
       // Get download URL from backend
-      final downloadUrl = await gcsService.getDownloadUrl(fileId);
+      final downloadUrl = await gcsService.getDownloadUrl(file.id);
 
       // Download file
       final savePath = await downloadManager.downloadFile(
         url: downloadUrl,
-        fileName: fileAsync.name,
-        fileId: fileId,
+        fileName: file.originalName,
+        fileId: file.id,
       );
 
       // Close progress dialog
-      if (context.mounted) {
-        Navigator.pop(context);
-        
-        // Show success message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('File downloaded to: $savePath'),
-            action: SnackBarAction(
-              label: 'Open',
-              onPressed: () async {
-                final success = await FileOpenerService.openFile(savePath);
-                if (!success && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Unable to open file'),
-                      backgroundColor: Colors.orange,
-                    ),
-                  );
-                }
-              },
-            ),
+      if (!context.mounted) return;
+      if (navigator.canPop()) navigator.pop();
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('File downloaded to: $savePath'),
+          action: SnackBarAction(
+            label: 'Open',
+            onPressed: () async {
+              final success = await FileOpenerService.openFile(savePath);
+              if (!success && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Unable to open file'),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              }
+            },
           ),
-        );
-      }
+        ),
+      );
     } catch (e) {
-      if (context.mounted) {
-        Navigator.pop(context); // Close progress dialog
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Download failed: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      if (navigator.canPop()) navigator.pop();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Download failed: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 }
