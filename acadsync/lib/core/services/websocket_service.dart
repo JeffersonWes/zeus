@@ -100,8 +100,8 @@ class WebSocketService {
         throw Exception('No access token available');
       }
 
-      // Determine WebSocket URL based on environment
-      final wsUrl = kDebugMode ? ApiConstants.wsUrlDev : ApiConstants.wsUrlProd;
+      // Get WebSocket URL from config
+      final wsUrl = ApiConstants.wsUrl;
       final uri = Uri.parse(wsUrl);
       
       debugPrint('WebSocket: Connecting to $uri with Authorization header');

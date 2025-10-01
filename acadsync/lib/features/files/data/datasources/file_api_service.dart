@@ -63,7 +63,7 @@ abstract class FileApiService {
     @Body() Map<String, dynamic> shareData,
   );
 
-  @DELETE('${ApiConstants.files}/{id}/share')
+  @DELETE('${ApiConstants.files}/{id}/unshare')
   Future<void> unshareFile(@Path('id') String fileId);
 
   // File Categories and Tags

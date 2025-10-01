@@ -5,6 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_constants.dart';
+import 'core/config/app_config.dart';
 import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/storage_service.dart';
@@ -22,6 +23,9 @@ void main() async {
   await Hive.openBox(AppConstants.cacheBox);
   await Hive.openBox(AppConstants.settingsBox);
 
+  // Initialize app configuration
+  await AppConfig.initialize(environment: 'development'); // Change to 'production' for production builds
+  
   // Initialize services
   await StorageService.init();
   await NotificationService.init();

@@ -90,6 +90,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/animations/
+    - assets/config/
   
   # Fonts are optional - uncomment when font files are available
   # fonts:

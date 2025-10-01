@@ -15,7 +15,7 @@ class DioClient {
 
   static Dio _createDio() {
     final dio = Dio(BaseOptions(
-      baseUrl: kDebugMode ? ApiConstants.baseUrlDev : ApiConstants.baseUrlProd,
+      baseUrl: ApiConstants.baseUrl,
       connectTimeout: AppConstants.connectionTimeout,
       receiveTimeout: AppConstants.receiveTimeout,
       sendTimeout: AppConstants.connectionTimeout,

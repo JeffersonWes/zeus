@@ -394,7 +394,7 @@ class _FileApiService implements FileApiService {
     )
         .compose(
           _dio.options,
-          '/api/v1/files/${fileId}/share',
+          '/api/v1/files/${fileId}/unshare',
           queryParameters: queryParameters,
           data: _data,
         )

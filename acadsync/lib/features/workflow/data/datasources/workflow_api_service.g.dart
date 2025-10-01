@@ -385,7 +385,7 @@ class _WorkflowApiService implements WorkflowApiService {
     )
         .compose(
           _dio.options,
-          '/api/v1/on-duty-requests',
+          '/api/v1/on-duty',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -634,7 +634,7 @@ class _WorkflowApiService implements WorkflowApiService {
     )
         .compose(
           _dio.options,
-          '/api/v1/on-duty-requests',
+          '/api/v1/on-duty',
           queryParameters: queryParameters,
           data: _data,
         )

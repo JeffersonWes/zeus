@@ -1,0 +1,17 @@
+{
+  "development": {
+    "baseUrl": "http://localhost:8080",
+    "wsUrl": "ws://localhost:8080/ws",
+    "environment": "development"
+  },
+  "staging": {
+    "baseUrl": "https://staging-api.acadsync.com",
+    "wsUrl": "wss://staging-api.acadsync.com/ws",
+    "environment": "staging"
+  },
+  "production": {
+    "baseUrl": "https://api.acadsync.com",
+    "wsUrl": "wss://api.acadsync.com/ws",
+    "environment": "production"
+  }
+}

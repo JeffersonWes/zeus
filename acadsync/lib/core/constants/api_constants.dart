@@ -1,9 +1,9 @@
+import '../config/app_config.dart';
+
 class ApiConstants {
-  // Base URLs
-  static const String baseUrlDev = 'http://localhost:8080';
-  static const String baseUrlProd = 'https://your-domain.com';
-  static const String wsUrlDev = 'ws://localhost:8080/ws';
-  static const String wsUrlProd = 'wss://your-domain.com/ws';
+  // Dynamic base URLs from config
+  static String get baseUrl => AppConfig.instance.baseUrl;
+  static String get wsUrl => AppConfig.instance.wsUrl;
   
   // API Version
   static const String apiVersion = '/api/v1';
@@ -14,6 +14,10 @@ class ApiConstants {
   static const String refresh = '$apiVersion/auth/refresh';
   static const String me = '$apiVersion/auth/me';
   static const String logout = '$apiVersion/auth/logout';
+  static const String forgotPassword = '$apiVersion/auth/forgot-password';
+  static const String resetPassword = '$apiVersion/auth/reset-password';
+  static const String authForgotPassword = '$apiVersion/auth/forgot-password';
+  static const String authResetPassword = '$apiVersion/auth/reset-password';
   
   // User Management
   static const String users = '$apiVersion/users';
@@ -32,7 +36,7 @@ class ApiConstants {
   
   // Workflow Management
   static const String substitutions = '$apiVersion/substitutions';
-  static const String onDutyRequests = '$apiVersion/on-duty-requests';
+  static const String onDutyRequests = '$apiVersion/on-duty';
   static const String leaveRequests = '$apiVersion/leave-requests';
   
   // File Management

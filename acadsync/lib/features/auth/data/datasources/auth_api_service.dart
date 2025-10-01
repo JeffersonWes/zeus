@@ -25,17 +25,11 @@ abstract class AuthApiService {
   @POST(ApiConstants.logout)
   Future<void> logout(@Body() LogoutRequest request);
 
-  @PUT('${ApiConstants.users}/change-password')
-  Future<void> changePassword(@Body() ChangePasswordRequest request);
-
-  @POST('${ApiConstants.users}/forgot-password')
+  @POST(ApiConstants.forgotPassword)
   Future<void> forgotPassword(@Body() ForgotPasswordRequest request);
 
-  @POST('${ApiConstants.users}/reset-password')
+  @POST(ApiConstants.resetPassword)
   Future<void> resetPassword(@Body() ResetPasswordRequest request);
-
-  @PUT(ApiConstants.profile)
-  Future<User> updateProfile(@Body() Map<String, dynamic> profileData);
 
   @GET('${ApiConstants.users}/{id}')
   Future<User> getUserById(@Path('id') String userId);
