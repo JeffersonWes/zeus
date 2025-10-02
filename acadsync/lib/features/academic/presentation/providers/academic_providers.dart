@@ -31,15 +31,8 @@ final departmentByIdProvider = FutureProvider.family<Department, String>((ref, d
   return repository.getDepartmentById(departmentId);
 });
 
-final departmentStatsProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, departmentId) async {
-  final repository = ref.watch(academicRepositoryProvider);
-  return repository.getDepartmentStats(departmentId);
-});
-
-final allDepartmentStatsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
-  final repository = ref.watch(academicRepositoryProvider);
-  return repository.getAllDepartmentStats();
-});
+// Department stats APIs don't exist in backend - removed to prevent errors
+// TODO: Implement department stats endpoints in backend if needed
 
 // Section Providers
 final sectionsProvider = FutureProvider.family<List<Section>, SectionFilters>((ref, filters) async {

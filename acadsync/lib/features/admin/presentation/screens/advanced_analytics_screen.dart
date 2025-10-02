@@ -4,7 +4,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../widgets/analytics_chart_card.dart';
 import '../widgets/stat_card.dart';
 import '../providers/user_management_providers.dart';
-import '../../../academic/presentation/providers/academic_providers.dart';
+// Removed unused academic providers import
 
 class AdvancedAnalyticsScreen extends ConsumerStatefulWidget {
   const AdvancedAnalyticsScreen({super.key});
@@ -20,7 +20,8 @@ class _AdvancedAnalyticsScreenState extends ConsumerState<AdvancedAnalyticsScree
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final userStatsAsync = ref.watch(userStatsProvider);
-    final departmentStatsAsync = ref.watch(allDepartmentStatsProvider);
+    // Department stats API doesn't exist - using empty data
+  final departmentStatsAsync = AsyncValue.data(<String, dynamic>{});
 
     return Scaffold(
       appBar: AppBar(
@@ -45,7 +46,7 @@ class _AdvancedAnalyticsScreenState extends ConsumerState<AdvancedAnalyticsScree
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(userStatsProvider);
-          ref.invalidate(allDepartmentStatsProvider);
+          // Department stats provider removed
         },
         child: ListView(
           padding: const EdgeInsets.all(AppConstants.defaultPadding),

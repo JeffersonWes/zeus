@@ -16,6 +16,7 @@ class ApiConstants {
   static const String logout = '$apiVersion/auth/logout';
   static const String forgotPassword = '$apiVersion/auth/forgot-password';
   static const String resetPassword = '$apiVersion/auth/reset-password';
+  static const String changePassword = '$apiVersion/auth/change-password';
   static const String authForgotPassword = '$apiVersion/auth/forgot-password';
   static const String authResetPassword = '$apiVersion/auth/reset-password';
   

@@ -14,7 +14,10 @@ abstract class AcademicApiService {
 
   // Department Management
   @GET(ApiConstants.departments)
-  Future<List<Department>> getDepartments();
+  Future<MapResponse> getDepartments({
+    @Query('limit') int? limit,
+    @Query('offset') int? offset,
+  });
 
   @GET('${ApiConstants.departments}/{id}')
   Future<Department> getDepartmentById(@Path('id') String departmentId);
@@ -33,7 +36,7 @@ abstract class AcademicApiService {
 
   // Section Management
   @GET(ApiConstants.sections)
-  Future<List<Section>> getSections({
+  Future<MapResponse> getSections({
     @Query('department_id') String? departmentId,
     @Query('year') String? year,
     @Query('semester') String? semester,
@@ -59,7 +62,7 @@ abstract class AcademicApiService {
 
   // Subject Management
   @GET(ApiConstants.subjects)
-  Future<List<Subject>> getSubjects({
+  Future<MapResponse> getSubjects({
     @Query('department_id') String? departmentId,
     @Query('year') String? year,
     @Query('semester') String? semester,

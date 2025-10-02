@@ -28,6 +28,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
       search: _searchQuery,
     );
     final usersAsync = ref.watch(usersListProvider(filters));
+    final managementState = ref.watch(userManagementNotifierProvider);
+    final isBusy = managementState.isLoading;
 
     // Listen to success/error messages
     ref.listen<UserManagementState>(
@@ -83,12 +85,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.download),
-              onPressed: () {
-                // TODO: Export users
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Export feature coming soon')),
-                );
-              },
+              onPressed: isBusy ? null : _exportUsers,
               tooltip: 'Export',
             ),
           ],
@@ -197,6 +194,12 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                     itemCount: users.length,
                     itemBuilder: (context, index) {
                       final user = users[index];
+                      final displayName = user.name.trim().isNotEmpty
+                          ? user.name.trim()
+                          : user.email.trim();
+                      final avatarInitial = displayName.isNotEmpty
+                          ? displayName.characters.first.toUpperCase()
+                          : '?';
                       final isSelected = _selectedUsers.contains(user.id);
 
                       return Card(
@@ -218,7 +221,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                               : CircleAvatar(
                                   backgroundColor: _getRoleColor(user.role),
                                   child: Text(
-                                    user.name.substring(0, 1).toUpperCase(),
+                                    avatarInitial,
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
@@ -226,7 +229,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                                   ),
                                 ),
                           title: Text(
-                            user.name,
+                            displayName,
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           subtitle: Column(
@@ -616,6 +619,13 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     // Assuming user has an isActive field
     ref.read(userManagementNotifierProvider.notifier)
         .updateUserStatus(user.id, true); // Toggle logic needed
+  }
+
+  void _exportUsers() {
+    ref.read(userManagementNotifierProvider.notifier).exportUsers(
+      role: _selectedRole,
+      search: _searchQuery,
+    );
   }
 
   void _showDeleteConfirmation(User user) {

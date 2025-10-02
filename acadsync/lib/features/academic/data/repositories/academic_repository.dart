@@ -1,3 +1,4 @@
+import 'package:acadsync/core/models/api_response_models.dart';
 import 'package:dio/dio.dart';
 import '../../../../core/models/department_model.dart';
 import '../../../../core/models/section_model.dart';
@@ -12,7 +13,8 @@ class AcademicRepository {
   // Department Management
   Future<List<Department>> getDepartments() async {
     try {
-      return await _apiService.getDepartments();
+      final response = await _apiService.getDepartments();
+      return _parseDepartments(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -57,11 +59,12 @@ class AcademicRepository {
     String? semester,
   }) async {
     try {
-      return await _apiService.getSections(
+      final response = await _apiService.getSections(
         departmentId: departmentId,
         year: year,
         semester: semester,
       );
+      return _parseSections(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -116,12 +119,13 @@ class AcademicRepository {
     String? type,
   }) async {
     try {
-      return await _apiService.getSubjects(
+      final response = await _apiService.getSubjects(
         departmentId: departmentId,
         year: year,
         semester: semester,
         type: type,
       );
+      return _parseSubjects(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -176,6 +180,47 @@ class AcademicRepository {
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
+  }
+
+  List<Department> _parseDepartments(MapResponse response) {
+    final items = _extractList(response.data, 'departments');
+    return items
+        .map((json) => Department.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
+  }
+
+  List<Section> _parseSections(MapResponse response) {
+    final items = _extractList(response.data, 'sections');
+    return items
+        .map((json) => Section.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
+  }
+
+  List<Subject> _parseSubjects(MapResponse response) {
+    final items = _extractList(response.data, 'subjects');
+    return items
+        .map((json) => Subject.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
+  }
+
+  List<Map<String, dynamic>> _extractList(
+    Map<String, dynamic> payload,
+    String key,
+  ) {
+    final dynamic candidate = payload[key] ?? payload['data'] ?? payload['items'];
+
+    if (candidate is List) {
+      return candidate
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
+
+    if (candidate is Map) {
+      return [Map<String, dynamic>.from(candidate)];
+    }
+
+    return const [];
   }
 
   String _handleDioError(DioException error) {

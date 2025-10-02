@@ -10,8 +10,14 @@ class MapResponse {
 
   MapResponse({required this.data});
 
-  factory MapResponse.fromJson(Map<String, dynamic> json) => 
-      MapResponse(data: json);
+  factory MapResponse.fromJson(Map<String, dynamic> json) {
+    // Handle backend response format with 'success' and 'data' fields
+    if (json.containsKey('data') && json.containsKey('success')) {
+      return MapResponse(data: json['data'] as Map<String, dynamic>);
+    }
+    // Handle direct data response
+    return MapResponse(data: json);
+  }
 
   Map<String, dynamic> toJson() => data;
 }
@@ -24,7 +30,19 @@ class ListMapResponse {
   ListMapResponse({required this.data});
 
   factory ListMapResponse.fromJson(dynamic json) {
-    if (json is List) {
+    if (json is Map<String, dynamic> && json.containsKey('data') && json.containsKey('success')) {
+      // Handle backend response format with 'success' and 'data' fields
+      final data = json['data'];
+      if (data is List) {
+        return ListMapResponse(
+          data: data.map((e) => e as Map<String, dynamic>).toList(),
+        );
+      } else if (data is Map<String, dynamic>) {
+        return ListMapResponse(data: [data]);
+      } else {
+        return ListMapResponse(data: []);
+      }
+    } else if (json is List) {
       return ListMapResponse(
         data: json.map((e) => e as Map<String, dynamic>).toList(),
       );
@@ -46,8 +64,14 @@ class StatsResponse {
 
   StatsResponse({required this.stats});
 
-  factory StatsResponse.fromJson(Map<String, dynamic> json) => 
-      StatsResponse(stats: json);
+  factory StatsResponse.fromJson(Map<String, dynamic> json) {
+    // Handle backend response format with 'success' and 'data' fields
+    if (json.containsKey('data') && json.containsKey('success')) {
+      return StatsResponse(stats: json['data'] as Map<String, dynamic>);
+    }
+    // Handle direct data response
+    return StatsResponse(stats: json);
+  }
 
   Map<String, dynamic> toJson() => stats;
 }

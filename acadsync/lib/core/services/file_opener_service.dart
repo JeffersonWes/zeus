@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:open_file/open_file.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Service for opening files with default system applications
 class FileOpenerService {
@@ -16,14 +16,21 @@ class FileOpenerService {
         return false;
       }
 
-      // Open file with default app
-      final result = await OpenFile.open(filePath);
+      // Create file URI
+      final uri = Uri.file(filePath);
       
-      if (result.type == ResultType.done) {
-        debugPrint('FileOpener: File opened successfully');
-        return true;
+      // Check if we can launch the file
+      if (await canLaunchUrl(uri)) {
+        final result = await launchUrl(uri);
+        if (result) {
+          debugPrint('FileOpener: File opened successfully');
+          return true;
+        } else {
+          debugPrint('FileOpener: Failed to open file');
+          return false;
+        }
       } else {
-        debugPrint('FileOpener: Failed to open file - ${result.message}');
+        debugPrint('FileOpener: Cannot launch file at $filePath');
         return false;
       }
     } catch (e) {
@@ -32,19 +39,17 @@ class FileOpenerService {
     }
   }
 
-  /// Get a user-friendly error message based on the result type
-  static String getErrorMessage(ResultType type) {
-    switch (type) {
-      case ResultType.noAppToOpen:
-        return 'No app found to open this file type';
-      case ResultType.fileNotFound:
-        return 'File not found';
-      case ResultType.permissionDenied:
-        return 'Permission denied to open file';
-      case ResultType.error:
-        return 'Error opening file';
-      default:
-        return 'Unable to open file';
+  /// Get a user-friendly error message for file opening failures
+  static String getErrorMessage(String? error) {
+    if (error == null) return 'Unable to open file';
+    if (error.contains('No app found')) {
+      return 'No app found to open this file type';
+    } else if (error.contains('not found')) {
+      return 'File not found';
+    } else if (error.contains('permission')) {
+      return 'Permission denied to open file';
+    } else {
+      return 'Error opening file: $error';
     }
   }
 
@@ -76,6 +81,4 @@ class FileOpenerService {
   }
 }
 
-/// Note: Add to pubspec.yaml:
-/// dependencies:
-///   open_file: ^3.3.2
+/// Note: Uses url_launcher package which is already in pubspec.yaml

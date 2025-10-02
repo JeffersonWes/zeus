@@ -22,12 +22,19 @@ class _AcademicApiService implements AcademicApiService {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<List<Department>> getDepartments() async {
+  Future<MapResponse> getDepartments({
+    int? limit,
+    int? offset,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'limit': limit,
+      r'offset': offset,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<Department>>(Options(
+    final _options = _setStreamType<MapResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -43,12 +50,10 @@ class _AcademicApiService implements AcademicApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<Department> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late MapResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) => Department.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = MapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -187,7 +192,7 @@ class _AcademicApiService implements AcademicApiService {
   }
 
   @override
-  Future<List<Section>> getSections({
+  Future<MapResponse> getSections({
     String? departmentId,
     String? year,
     String? semester,
@@ -201,7 +206,7 @@ class _AcademicApiService implements AcademicApiService {
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<Section>>(Options(
+    final _options = _setStreamType<MapResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -217,12 +222,10 @@ class _AcademicApiService implements AcademicApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<Section> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late MapResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) => Section.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = MapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -393,7 +396,7 @@ class _AcademicApiService implements AcademicApiService {
   }
 
   @override
-  Future<List<Subject>> getSubjects({
+  Future<MapResponse> getSubjects({
     String? departmentId,
     String? year,
     String? semester,
@@ -409,7 +412,7 @@ class _AcademicApiService implements AcademicApiService {
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<Subject>>(Options(
+    final _options = _setStreamType<MapResponse>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -425,12 +428,10 @@ class _AcademicApiService implements AcademicApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<Subject> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late MapResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) => Subject.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = MapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

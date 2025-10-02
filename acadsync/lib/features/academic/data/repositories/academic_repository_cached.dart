@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import '../../../../core/models/api_response_models.dart';
 import '../../../../core/models/department_model.dart';
 import '../../../../core/models/section_model.dart';
 import '../../../../core/models/subject_model.dart';
@@ -27,7 +28,8 @@ class AcademicRepositoryCached {
 
       // Fetch from API
       debugPrint('Fetching departments from API');
-      final departments = await _apiService.getDepartments();
+      final response = await _apiService.getDepartments();
+      final departments = _parseDepartments(response);
       
       // Cache the results
       if (CacheService.isCachingEnabled()) {
@@ -158,16 +160,18 @@ class AcademicRepositoryCached {
 
       // Fetch from API
       debugPrint('Fetching sections from API');
-      final sections = await _apiService.getSections(
+      final response = await _apiService.getSections(
         departmentId: departmentId,
         year: year,
         semester: semester,
       );
+      final sections = _parseSections(response);
       
       // Cache the results (cache all sections, not just filtered ones)
       if (CacheService.isCachingEnabled()) {
         // Get all sections to cache
-        final allSections = await _apiService.getSections();
+        final allSectionsResponse = await _apiService.getSections();
+        final allSections = _parseSections(allSectionsResponse);
         await CacheService.cacheSections(allSections);
         await CacheService.setLastSyncTime('sections');
       }
@@ -319,17 +323,19 @@ class AcademicRepositoryCached {
 
       // Fetch from API
       debugPrint('Fetching subjects from API');
-      final subjects = await _apiService.getSubjects(
+      final response = await _apiService.getSubjects(
         departmentId: departmentId,
         year: year,
         semester: semester,
         type: type,
       );
+      final subjects = _parseSubjects(response);
       
       // Cache the results
       if (CacheService.isCachingEnabled()) {
         // Get all subjects to cache
-        final allSubjects = await _apiService.getSubjects();
+        final allSubjectsResponse = await _apiService.getSubjects();
+        final allSubjects = _parseSubjects(allSubjectsResponse);
         await CacheService.cacheSubjects(allSubjects);
         await CacheService.setLastSyncTime('subjects');
       }
@@ -472,6 +478,47 @@ class AcademicRepositoryCached {
       await CacheService.invalidateCache('sections');
       await CacheService.invalidateCache('subjects');
     }
+  }
+
+  List<Department> _parseDepartments(MapResponse response) {
+    final items = _extractList(response.data, 'departments');
+    return items
+        .map((json) => Department.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
+  }
+
+  List<Section> _parseSections(MapResponse response) {
+    final items = _extractList(response.data, 'sections');
+    return items
+        .map((json) => Section.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
+  }
+
+  List<Subject> _parseSubjects(MapResponse response) {
+    final items = _extractList(response.data, 'subjects');
+    return items
+        .map((json) => Subject.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
+  }
+
+  List<Map<String, dynamic>> _extractList(
+    Map<String, dynamic> payload,
+    String key,
+  ) {
+    final dynamic candidate = payload[key] ?? payload['data'] ?? payload['items'];
+
+    if (candidate is List) {
+      return candidate
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
+
+    if (candidate is Map) {
+      return [Map<String, dynamic>.from(candidate)];
+    }
+
+    return const [];
   }
 
   String _handleDioError(DioException error) {

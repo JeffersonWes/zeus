@@ -31,6 +31,9 @@ abstract class AuthApiService {
   @POST(ApiConstants.resetPassword)
   Future<void> resetPassword(@Body() ResetPasswordRequest request);
 
+  @POST(ApiConstants.changePassword)
+  Future<void> changePassword(@Body() ChangePasswordRequest request);
+
   @GET('${ApiConstants.users}/{id}')
   Future<User> getUserById(@Path('id') String userId);
 

@@ -88,7 +88,20 @@ class AuthResponse extends Equatable {
     this.expiresAt,
   });
 
-  factory AuthResponse.fromJson(Map<String, dynamic> json) => _$AuthResponseFromJson(json);
+  factory AuthResponse.fromJson(Map<String, dynamic> json) {
+    // Handle backend response format
+    if (json.containsKey('success') && json['success'] == true) {
+      return AuthResponse(
+        accessToken: json['token'] as String,
+        refreshToken: json['refresh_token'] as String? ?? '',
+        user: User.fromJson(json['user'] as Map<String, dynamic>),
+        expiresAt: null,
+      );
+    }
+    // Handle direct response format
+    return _$AuthResponseFromJson(json);
+  }
+  
   Map<String, dynamic> toJson() => _$AuthResponseToJson(this);
 
   @override
@@ -122,7 +135,19 @@ class TokenResponse extends Equatable {
     required this.expiresAt,
   });
 
-  factory TokenResponse.fromJson(Map<String, dynamic> json) => _$TokenResponseFromJson(json);
+  factory TokenResponse.fromJson(Map<String, dynamic> json) {
+    // Handle backend response format
+    if (json.containsKey('success') && json['success'] == true) {
+      return TokenResponse(
+        accessToken: json['access_token'] as String,
+        refreshToken: json['refresh_token'] as String?,
+        expiresAt: DateTime.now().add(const Duration(minutes: 15)), // Default expiry
+      );
+    }
+    // Handle direct response format
+    return _$TokenResponseFromJson(json);
+  }
+  
   Map<String, dynamic> toJson() => _$TokenResponseToJson(this);
 
   @override

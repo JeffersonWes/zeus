@@ -152,6 +152,15 @@ class AuthRepository {
     }
   }
 
+  Future<List<BiometricType>> getAvailableBiometrics() async {
+    try {
+      return await _localAuth.getAvailableBiometrics();
+    } catch (e) {
+      debugPrint('Get available biometrics error: $e');
+      return [];
+    }
+  }
+
   Future<bool> authenticateWithBiometrics() async {
     try {
       if (!StorageService.getBiometricEnabled()) return false;

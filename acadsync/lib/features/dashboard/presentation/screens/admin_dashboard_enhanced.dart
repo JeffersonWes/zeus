@@ -110,7 +110,7 @@ class _AdminDashboardEnhancedState extends ConsumerState<AdminDashboardEnhanced>
       onRefresh: () async {
         // Refresh all providers
         ref.invalidate(departmentsProvider);
-        ref.invalidate(allDepartmentStatsProvider);
+        // Department stats provider removed
         await Future.delayed(const Duration(seconds: 1));
       },
       child: SingleChildScrollView(
@@ -281,7 +281,7 @@ class _AdminDashboardEnhancedState extends ConsumerState<AdminDashboardEnhanced>
       physics: const NeverScrollableScrollPhysics(),
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
-      childAspectRatio: 1.5,
+      childAspectRatio: 1.1,
       children: [
         DashboardCard(
           child: Column(

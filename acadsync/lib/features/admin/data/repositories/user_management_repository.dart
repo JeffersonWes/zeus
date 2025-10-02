@@ -42,7 +42,7 @@ class UserManagementRepository {
   Future<User> getUserById(String id) async {
     try {
       final response = await _apiService.getUserById(id);
-      return User.fromJson(response.data['user'] as Map<String, dynamic>);
+      return User.fromJson(response.data);
     } catch (e) {
       debugPrint('UserManagement: Error fetching user $id: $e');
       rethrow;
@@ -64,7 +64,7 @@ class UserManagementRepository {
   }) async {
     try {
       final userData = {
-        'name': name,
+        'full_name': name,
         'email': email,
         'password': password,
         'role': role,
@@ -77,7 +77,8 @@ class UserManagementRepository {
       };
 
       final response = await _apiService.createUser(userData);
-      final user = User.fromJson(response.data['user'] as Map<String, dynamic>);
+      // Backend returns user data directly, not wrapped in 'user' field
+      final user = User.fromJson(response.data);
       
       debugPrint('UserManagement: Created user: ${user.name}');
       return user;
@@ -102,8 +103,8 @@ class UserManagementRepository {
   }) async {
     try {
       final userData = <String, dynamic>{};
-      
-      if (name != null) userData['name'] = name;
+
+      if (name != null) userData['full_name'] = name;
       if (email != null) userData['email'] = email;
       if (role != null) userData['role'] = role;
       if (departmentId != null) userData['department_id'] = departmentId;
@@ -114,7 +115,7 @@ class UserManagementRepository {
       if (additionalData != null) userData.addAll(additionalData);
 
       final response = await _apiService.updateUser(id, userData);
-      final user = User.fromJson(response.data['user'] as Map<String, dynamic>);
+      final user = User.fromJson(response.data);
       
       debugPrint('UserManagement: Updated user: ${user.name}');
       return user;
@@ -185,7 +186,25 @@ class UserManagementRepository {
         id,
         {'is_active': isActive},
       );
-      final user = User.fromJson(response.data['user'] as Map<String, dynamic>);
+
+      Map<String, dynamic>? userData;
+      final responseMap = _asJsonMap(response.data);
+
+      if (responseMap != null) {
+        final maybeUser = responseMap['user'];
+        if (maybeUser is Map<String, dynamic>) {
+          userData = maybeUser;
+        } else {
+          final maybeData = responseMap['data'];
+          if (maybeData is Map<String, dynamic>) {
+            userData = maybeData;
+          }
+        }
+      }
+
+      userData ??= await _fetchUserData(id);
+
+      final user = User.fromJson(userData);
       debugPrint('UserManagement: Updated status for user: ${user.name}');
       return user;
     } catch (e) {
@@ -251,12 +270,35 @@ class UserManagementRepository {
   Future<User> assignRole(String userId, String role) async {
     try {
       final response = await _apiService.assignRole(userId, {'role': role});
-      final user = User.fromJson(response.data['user'] as Map<String, dynamic>);
+      final user = User.fromJson(response.data);
       debugPrint('UserManagement: Assigned role $role to user: ${user.name}');
       return user;
     } catch (e) {
       debugPrint('UserManagement: Error assigning role: $e');
       rethrow;
     }
+  }
+
+  Future<Map<String, dynamic>> _fetchUserData(String id) async {
+    final response = await _apiService.getUserById(id);
+    final map = _asJsonMap(response.data);
+    if (map != null) {
+      return map;
+    }
+    throw Exception('Unable to retrieve user details for $id');
+  }
+
+  Map<String, dynamic>? _asJsonMap(dynamic data) {
+    if (data is Map<String, dynamic>) {
+      return data;
+    }
+    if (data is Map) {
+      try {
+        return Map<String, dynamic>.from(data);
+      } catch (_) {
+        // fallthrough to null
+      }
+    }
+    return null;
   }
 }

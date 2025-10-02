@@ -1,4 +1,10 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../data/datasources/user_management_api_service.dart';
@@ -200,6 +206,41 @@ class UserManagementNotifier extends StateNotifier<UserManagementState> {
     }
   }
 
+  Future<void> exportUsers({
+    String? role,
+    String? departmentId,
+    String? sectionId,
+    String? search,
+    int limit = 1000,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+
+    try {
+      final users = await _repository.getUsers(
+        role: role,
+        departmentId: departmentId,
+        sectionId: sectionId,
+        search: search,
+        limit: limit,
+      );
+
+      final csvContent = _generateCsv(users);
+      final filePath = await _saveCsvContent(csvContent);
+      final directory = File(filePath).parent.path;
+
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Users exported to ${p.basename(filePath)} (saved in $directory)',
+      );
+    } catch (e) {
+      debugPrint('UserManagement: Error exporting users: $e');
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Failed to export users: $e',
+      );
+    }
+  }
+
   Future<void> updateUserStatus(String userId, bool isActive) async {
     state = state.copyWith(isLoading: true, error: null);
     
@@ -224,6 +265,89 @@ class UserManagementNotifier extends StateNotifier<UserManagementState> {
       successMessage: null,
       error: null,
     );
+  }
+
+  String _generateCsv(List<User> users) {
+    final buffer = StringBuffer();
+    buffer.writeln('ID,Full Name,Email,Role,Department,Section,Year,Status,Created At');
+
+    for (final user in users) {
+      final row = [
+        user.id,
+        user.name,
+        user.email,
+        user.role,
+        user.profile?.departmentName ?? '',
+        user.profile?.sectionName ?? '',
+        user.profile?.year ?? '',
+        _formatStatus(user.isActive),
+        user.createdAt?.toIso8601String() ?? '',
+      ];
+
+      buffer.writeln(row.map(_escapeCsvValue).join(','));
+    }
+
+    return buffer.toString();
+  }
+
+  String _escapeCsvValue(String value) {
+    final needsEscaping = value.contains(',') || value.contains('"') || value.contains('\n');
+    var sanitized = value.replaceAll('"', '""');
+    if (needsEscaping) {
+      sanitized = '"$sanitized"';
+    }
+    return sanitized;
+  }
+
+  String _formatStatus(bool? isActive) {
+    if (isActive == null) {
+      return '';
+    }
+    return isActive ? 'Active' : 'Inactive';
+  }
+
+  Future<String> _saveCsvContent(String content) async {
+    final directory = await _getExportDirectory();
+    final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-');
+    final filename = 'acadsync_users_$timestamp.csv';
+    final file = File(p.join(directory.path, filename));
+    await file.writeAsString(content, encoding: utf8);
+    return file.path;
+  }
+
+  Future<Directory> _getExportDirectory() async {
+    if (Platform.isAndroid) {
+      final directory = Directory('/storage/emulated/0/Download/AcadSync');
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+      return directory;
+    }
+
+    if (Platform.isIOS) {
+      final documents = await getApplicationDocumentsDirectory();
+      final downloads = Directory(p.join(documents.path, 'Downloads', 'AcadSync'));
+      if (!await downloads.exists()) {
+        await downloads.create(recursive: true);
+      }
+      return downloads;
+    }
+
+    final downloads = await getDownloadsDirectory();
+    if (downloads != null) {
+      final directory = Directory(p.join(downloads.path, 'AcadSync'));
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+      return directory;
+    }
+
+    final temp = await getTemporaryDirectory();
+    final fallback = Directory(p.join(temp.path, 'AcadSync'));
+    if (!await fallback.exists()) {
+      await fallback.create(recursive: true);
+    }
+    return fallback;
   }
 }
 

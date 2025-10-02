@@ -13,7 +13,7 @@ import '../../features/dashboard/presentation/screens/student_substitutions_scre
 import '../../features/dashboard/presentation/screens/student_requests_screen.dart';
 import '../../features/dashboard/presentation/screens/student_files_screen.dart';
 import '../../features/dashboard/presentation/screens/teacher_dashboard.dart';
-import '../../features/dashboard/presentation/screens/admin_dashboard.dart';
+import '../../features/dashboard/presentation/screens/admin_dashboard_complete.dart';
 import '../../features/admin/presentation/screens/admin_users_screen.dart';
 import '../../features/admin/presentation/screens/admin_departments_screen.dart';
 import '../../features/admin/presentation/screens/admin_timetable_screen.dart';
@@ -30,7 +30,6 @@ import '../../features/teacher/presentation/screens/teacher_files_screen.dart';
 import '../../features/files/presentation/screens/upload_file_screen.dart';
 import '../../features/common/presentation/screens/error_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
-import '../../features/notifications/presentation/screens/notification_settings_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
@@ -155,7 +154,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/admin-dashboard',
         name: 'admin-dashboard',
-        builder: (context, state) => const AdminDashboard(),
+        builder: (context, state) => const AdminDashboardComplete(),
         routes: [
           GoRoute(
             path: 'users',

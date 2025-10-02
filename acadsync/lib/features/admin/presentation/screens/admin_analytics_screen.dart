@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../academic/presentation/providers/academic_providers.dart';
+// Removed unused academic providers import
 import '../providers/user_management_providers.dart';
 
 class AdminAnalyticsScreen extends ConsumerWidget {
@@ -11,7 +11,8 @@ class AdminAnalyticsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final userStatsAsync = ref.watch(userStatsProvider);
-    final departmentStatsAsync = ref.watch(allDepartmentStatsProvider);
+    // Department stats API doesn't exist - using empty data for now
+  final departmentStatsAsync = AsyncValue.data(<String, dynamic>{});
 
     return Scaffold(
       appBar: AppBar(
@@ -21,7 +22,7 @@ class AdminAnalyticsScreen extends ConsumerWidget {
             icon: const Icon(Icons.refresh),
             onPressed: () {
               ref.invalidate(userStatsProvider);
-              ref.invalidate(allDepartmentStatsProvider);
+              // Department stats provider removed
             },
             tooltip: 'Refresh',
           ),
@@ -30,7 +31,7 @@ class AdminAnalyticsScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(userStatsProvider);
-          ref.invalidate(allDepartmentStatsProvider);
+          // Department stats provider removed
         },
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppConstants.defaultPadding),

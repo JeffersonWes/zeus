@@ -471,7 +471,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Department',
+          _selectedRole == AppConstants.roleAdmin ? 'Department (Optional)' : 'Department',
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w500,
           ),
@@ -494,14 +494,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 });
               },
               validator: (value) {
-                if (value == null) {
+                // Department is optional for admin users
+                if (value == null && _selectedRole != AppConstants.roleAdmin) {
                   return 'Please select your department';
                 }
                 return null;
               },
-              decoration: const InputDecoration(
-                hintText: 'Select Department',
-                prefixIcon: Icon(Icons.business_outlined),
+              decoration: InputDecoration(
+                hintText: _selectedRole == AppConstants.roleAdmin 
+                    ? 'Select Department (Optional)' 
+                    : 'Select Department',
+                prefixIcon: const Icon(Icons.business_outlined),
               ),
             );
           },
@@ -556,7 +559,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Section',
+          _selectedRole == AppConstants.roleAdmin ? 'Section (Optional)' : 'Section',
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w500,
           ),
@@ -627,14 +630,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   });
                 },
                 validator: (value) {
-                  if (value == null) {
+                  // Section is optional for admin users
+                  if (value == null && _selectedRole != AppConstants.roleAdmin) {
                     return 'Please select your section';
                   }
                   return null;
                 },
-                decoration: const InputDecoration(
-                  hintText: 'Select Section',
-                  prefixIcon: Icon(Icons.class_outlined),
+                decoration: InputDecoration(
+                  hintText: _selectedRole == AppConstants.roleAdmin 
+                      ? 'Select Section (Optional)' 
+                      : 'Select Section',
+                  prefixIcon: const Icon(Icons.class_outlined),
                 ),
               );
             },

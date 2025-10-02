@@ -46,10 +46,46 @@ abstract class UserManagementApiService {
     @Body() Map<String, dynamic> bulkData,
   );
 
+  /// Bulk delete users
+  @DELETE('${ApiConstants.users}/bulk')
+  Future<BulkOperationResponse> bulkDeleteUsers(
+    @Body() Map<String, dynamic> bulkData,
+  );
+
   /// Reset user password (admin only)
   @POST('${ApiConstants.users}/{id}/reset-password')
   Future<MapResponse> resetUserPassword(
     @Path('id') String id,
     @Body() Map<String, dynamic> passwordData,
+  );
+
+  /// Update user status (activate/deactivate)
+  @PUT('${ApiConstants.users}/{id}/status')
+  Future<MapResponse> updateUserStatus(
+    @Path('id') String id,
+    @Body() Map<String, dynamic> statusData,
+  );
+
+  /// Get user statistics
+  @GET('${ApiConstants.users}/stats')
+  Future<StatsResponse> getUserStats();
+
+  /// Search users
+  @GET('${ApiConstants.users}/search')
+  Future<ListMapResponse> searchUsers({
+    @Query('q') String? query,
+    @Query('role') String? role,
+    @Query('limit') int? limit,
+  });
+
+  /// Get users by role
+  @GET('${ApiConstants.users}/role/{role}')
+  Future<ListMapResponse> getUsersByRole(@Path('role') String role);
+
+  /// Assign role to user
+  @PUT('${ApiConstants.users}/{id}/role')
+  Future<MapResponse> assignRole(
+    @Path('id') String userId,
+    @Body() Map<String, dynamic> roleData,
   );
 }

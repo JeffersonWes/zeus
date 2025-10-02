@@ -77,6 +77,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final response = await _repository.login(request);
 
       debugPrint('Login successful: ${response.user.name} (${response.user.role})');
+      debugPrint('Access token received: ${response.accessToken.substring(0, 20)}...');
       
       state = state.copyWith(
         status: AuthStatus.authenticated,
@@ -86,7 +87,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         errorMessage: null,
       );
       
-      debugPrint('Auth state updated: ${state.status}, user: ${state.user?.name}');
+      debugPrint('Auth state updated: ${state.status}, user: ${state.user?.name}, role: ${state.user?.role}');
     } catch (e) {
       state = state.copyWith(
         status: AuthStatus.error,
