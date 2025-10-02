@@ -58,7 +58,7 @@ class _UserManagementApiService implements UserManagementApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<dynamic>(_options);
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
     late ListMapResponse _value;
     try {
       _value = ListMapResponse.fromJson(_result.data!);
@@ -406,7 +406,7 @@ class _UserManagementApiService implements UserManagementApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<dynamic>(_options);
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
     late ListMapResponse _value;
     try {
       _value = ListMapResponse.fromJson(_result.data!);
@@ -439,7 +439,7 @@ class _UserManagementApiService implements UserManagementApiService {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    final _result = await _dio.fetch<dynamic>(_options);
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
     late ListMapResponse _value;
     try {
       _value = ListMapResponse.fromJson(_result.data!);

@@ -200,12 +200,25 @@ TimetableResponse _$TimetableResponseFromJson(Map<String, dynamic> json) =>
               (v) => (v as List<dynamic>)
                   .map((e) => e as Map<String, dynamic>)
                   .toList()),
+          scheduleByDay: $checkedConvert(
+              'schedule_by_day',
+              (v) => (v as Map<String, dynamic>).map(
+                    (k, e) => MapEntry(
+                        k,
+                        (e as List<dynamic>)
+                            .map((e) => e as Map<String, dynamic>)
+                            .toList()),
+                  )),
           metadata:
               $checkedConvert('metadata', (v) => v as Map<String, dynamic>?),
         );
         return val;
       },
-      fieldKeyMap: const {'sectionId': 'section_id', 'teacherId': 'teacher_id'},
+      fieldKeyMap: const {
+        'sectionId': 'section_id',
+        'teacherId': 'teacher_id',
+        'scheduleByDay': 'schedule_by_day'
+      },
     );
 
 Map<String, dynamic> _$TimetableResponseToJson(TimetableResponse instance) =>
@@ -213,6 +226,7 @@ Map<String, dynamic> _$TimetableResponseToJson(TimetableResponse instance) =>
       'section_id': instance.sectionId,
       'teacher_id': instance.teacherId,
       'schedule': instance.schedule,
+      'schedule_by_day': instance.scheduleByDay,
       'metadata': instance.metadata,
     };
 

@@ -57,8 +57,8 @@ class _TeacherDashboardState extends ConsumerState<TeacherDashboard> {
               radius: 16,
               backgroundColor: theme.colorScheme.primary,
               child: Text(
-                user?.name.isNotEmpty == true 
-                    ? user!.name.substring(0, 1).toUpperCase() 
+                user?.name.isNotEmpty == true
+                    ? user!.name.substring(0, 1).toUpperCase()
                     : 'T',
                 style: TextStyle(
                   color: theme.colorScheme.onPrimary,
@@ -67,7 +67,7 @@ class _TeacherDashboardState extends ConsumerState<TeacherDashboard> {
                 ),
               ),
             ),
-            onPressed: () => context.go('/profile'),
+            onPressed: () => context.push('/profile'),
           ),
           const SizedBox(width: 8),
         ],

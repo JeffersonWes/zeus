@@ -170,19 +170,101 @@ class TimetableResponse {
   final String? sectionId;
   final String? teacherId;
   final List<Map<String, dynamic>> schedule;
+  final Map<String, List<Map<String, dynamic>>> scheduleByDay;
   final Map<String, dynamic>? metadata;
 
   TimetableResponse({
     this.sectionId,
     this.teacherId,
     required this.schedule,
+    required this.scheduleByDay,
     this.metadata,
   });
 
-  factory TimetableResponse.fromJson(Map<String, dynamic> json) =>
-      _$TimetableResponseFromJson(json);
+  factory TimetableResponse.fromJson(Map<String, dynamic> json) {
+    final rawSchedule = json['schedule'];
+    List<Map<String, dynamic>> normalizedSchedule;
+    final Map<String, List<Map<String, dynamic>>> groupedSchedule = {};
 
-  Map<String, dynamic> toJson() => _$TimetableResponseToJson(this);
+    if (rawSchedule is List) {
+      normalizedSchedule = rawSchedule
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      for (final item in normalizedSchedule) {
+        final day = (item['day_of_week'] ?? '').toString();
+        if (day.isNotEmpty) {
+          groupedSchedule.putIfAbsent(day, () => []).add(item);
+        }
+      }
+    } else if (rawSchedule is Map<String, dynamic>) {
+      normalizedSchedule = rawSchedule.entries
+          .where((entry) => entry.value is Map || entry.value is List)
+          .expand((entry) {
+            final value = entry.value;
+            if (value is List) {
+              return value
+                  .whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item)
+                    ..addAll({'day_of_week': entry.key}));
+            }
+            if (value is Map) {
+              return [Map<String, dynamic>.from(value)..addAll({'day_of_week': entry.key})];
+            }
+            return <Map<String, dynamic>>[];
+          })
+          .toList();
+      for (final entry in rawSchedule.entries) {
+        final list = entry.value;
+        if (list is List) {
+          groupedSchedule[entry.key] = list
+              .whereType<Map>()
+              .map((item) => Map<String, dynamic>.from(item)
+                ..putIfAbsent('day_of_week', () => entry.key))
+              .toList();
+        } else if (list is Map) {
+          groupedSchedule[entry.key] = [
+            Map<String, dynamic>.from(list)
+              ..putIfAbsent('day_of_week', () => entry.key),
+          ];
+        }
+      }
+    } else {
+      normalizedSchedule = const [];
+    }
+
+    return TimetableResponse(
+      sectionId: json['section_id'] as String?,
+      teacherId: json['teacher_id'] as String?,
+      schedule: normalizedSchedule,
+      scheduleByDay: groupedSchedule,
+      metadata: json['metadata'] as Map<String, dynamic>?,
+    );
+  }
+
+  TimetableResponse copyWith({
+    String? sectionId,
+    String? teacherId,
+    List<Map<String, dynamic>>? schedule,
+    Map<String, List<Map<String, dynamic>>>? scheduleByDay,
+    Map<String, dynamic>? metadata,
+  }) {
+    return TimetableResponse(
+      sectionId: sectionId ?? this.sectionId,
+      teacherId: teacherId ?? this.teacherId,
+      schedule: schedule ?? this.schedule,
+      scheduleByDay: scheduleByDay ?? this.scheduleByDay,
+      metadata: metadata ?? this.metadata,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        if (sectionId != null) 'section_id': sectionId,
+        if (teacherId != null) 'teacher_id': teacherId,
+        'schedule': schedule,
+        if (scheduleByDay.isNotEmpty) 'schedule_by_day': scheduleByDay,
+        if (metadata != null) 'metadata': metadata,
+      };
 }
 
 /// Wrapper for bulk schedule updates

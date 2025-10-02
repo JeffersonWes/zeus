@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_constants.dart';
+
 import '../providers/notification_providers.dart';
 
 class NotificationSettingsScreen extends ConsumerWidget {
@@ -8,282 +8,202 @@ class NotificationSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final settings = ref.watch(notificationSettingsProvider);
+    final settingsNotifier = ref.read(notificationSettingsProvider.notifier);
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notification Settings'),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(AppConstants.defaultPadding),
+        padding: const EdgeInsets.all(16),
         children: [
-          // General Settings
-          Text(
-            'General',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
+          _buildSectionTitle(context, 'Delivery Channels'),
           Card(
             child: Column(
               children: [
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   title: const Text('Push Notifications'),
-                  subtitle: const Text('Receive notifications on this device'),
+                  subtitle: const Text('Receive real-time alerts on this device'),
                   value: settings.pushNotificationsEnabled,
-                  onChanged: (value) {
-                    ref
-                        .read(notificationSettingsProvider.notifier)
-                        .togglePushNotifications(value);
-                  },
-                  secondary: const Icon(Icons.notifications_active),
+                  onChanged: settingsNotifier.togglePushNotifications,
+                  secondary: const Icon(Icons.notifications_active_outlined),
                 ),
                 const Divider(height: 1),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   title: const Text('Email Notifications'),
-                  subtitle: const Text('Receive notifications via email'),
+                  subtitle: const Text('Receive a summary in your inbox'),
                   value: settings.emailNotificationsEnabled,
-                  onChanged: (value) {
-                    ref
-                        .read(notificationSettingsProvider.notifier)
-                        .toggleEmailNotifications(value);
-                  },
-                  secondary: const Icon(Icons.email),
+                  onChanged: settingsNotifier.toggleEmailNotifications,
+                  secondary: const Icon(Icons.email_outlined),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-
-          // Notification Types
-          Text(
-            'Notification Types',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
+          _buildSectionTitle(context, 'Notification Types'),
           Card(
             child: Column(
               children: [
-                _buildNotificationTypeToggle(
-                  context,
-                  ref,
-                  NotificationType.substitution,
-                  'Substitutions',
-                  'Substitution requests and updates',
-                  Icons.swap_horiz,
-                  settings,
+                _NotificationTypeTile(
+                  icon: Icons.swap_horiz,
+                  title: 'Substitutions',
+                  subtitle: 'Updates about substitution requests and approvals',
+                  type: NotificationType.substitution,
                 ),
                 const Divider(height: 1),
-                _buildNotificationTypeToggle(
-                  context,
-                  ref,
-                  NotificationType.request,
-                  'Requests',
-                  'Leave and on-duty request updates',
-                  Icons.assignment,
-                  settings,
+                _NotificationTypeTile(
+                  icon: Icons.assignment,
+                  title: 'Requests',
+                  subtitle: 'Leave and on-duty request status alerts',
+                  type: NotificationType.request,
                 ),
                 const Divider(height: 1),
-                _buildNotificationTypeToggle(
-                  context,
-                  ref,
-                  NotificationType.schedule,
-                  'Schedule Changes',
-                  'Timetable and schedule updates',
-                  Icons.calendar_today,
-                  settings,
+                _NotificationTypeTile(
+                  icon: Icons.schedule,
+                  title: 'Schedule',
+                  subtitle: 'Class schedule changes and reminders',
+                  type: NotificationType.schedule,
                 ),
                 const Divider(height: 1),
-                _buildNotificationTypeToggle(
-                  context,
-                  ref,
-                  NotificationType.announcement,
-                  'Announcements',
-                  'Important announcements and notices',
-                  Icons.campaign,
-                  settings,
+                _NotificationTypeTile(
+                  icon: Icons.campaign_outlined,
+                  title: 'Announcements',
+                  subtitle: 'Campus-wide announcements and updates',
+                  type: NotificationType.announcement,
                 ),
                 const Divider(height: 1),
-                _buildNotificationTypeToggle(
-                  context,
-                  ref,
-                  NotificationType.file,
-                  'Files',
-                  'New files and documents',
-                  Icons.insert_drive_file,
-                  settings,
+                _NotificationTypeTile(
+                  icon: Icons.insert_drive_file_outlined,
+                  title: 'Files',
+                  subtitle: 'New resources shared with you',
+                  type: NotificationType.file,
                 ),
                 const Divider(height: 1),
-                _buildNotificationTypeToggle(
-                  context,
-                  ref,
-                  NotificationType.system,
-                  'System',
-                  'System updates and maintenance',
-                  Icons.info,
-                  settings,
+                _NotificationTypeTile(
+                  icon: Icons.info_outline,
+                  title: 'System',
+                  subtitle: 'Maintenance alerts and critical information',
+                  type: NotificationType.system,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-
-          // Quiet Hours
-          Text(
-            'Quiet Hours',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
+          _buildSectionTitle(context, 'Quiet Hours'),
           Card(
             child: Column(
               children: [
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   title: const Text('Enable Quiet Hours'),
-                  subtitle: const Text('Mute notifications during specified hours'),
+                  subtitle: const Text('Mute notifications during selected hours'),
                   value: settings.quietHoursEnabled,
-                  onChanged: (value) {
-                    ref
-                        .read(notificationSettingsProvider.notifier)
-                        .setQuietHours(value);
-                  },
-                  secondary: const Icon(Icons.bedtime),
+                  onChanged: (value) => settingsNotifier.setQuietHours(value),
+                  secondary: const Icon(Icons.nightlight_outlined),
                 ),
                 if (settings.quietHoursEnabled) ...[
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.access_time),
                     title: const Text('Start Time'),
-                    trailing: Text(
-                      settings.quietHoursStart?.format() ?? '10:00 PM',
-                      style: theme.textTheme.titleMedium,
+                    subtitle: Text(settings.quietHoursStart?.format(context) ?? '10:00 PM'),
+                    onTap: () => _showTimePicker(
+                      context,
+                      initialTime: settings.quietHoursStart ?? const TimeOfDay(hour: 22, minute: 0),
+                      onSelected: (value) => settingsNotifier.setQuietHours(
+                        true,
+                        start: value,
+                        end: settings.quietHoursEnd,
+                      ),
                     ),
-                    onTap: () {
-                      // TODO: Show time picker
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Time picker coming soon')),
-                      );
-                    },
+                    trailing: const Icon(Icons.edit_outlined),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.access_time),
                     title: const Text('End Time'),
-                    trailing: Text(
-                      settings.quietHoursEnd?.format() ?? '07:00 AM',
-                      style: theme.textTheme.titleMedium,
+                    subtitle: Text(settings.quietHoursEnd?.format(context) ?? '07:00 AM'),
+                    onTap: () => _showTimePicker(
+                      context,
+                      initialTime: settings.quietHoursEnd ?? const TimeOfDay(hour: 7, minute: 0),
+                      onSelected: (value) => settingsNotifier.setQuietHours(
+                        true,
+                        start: settings.quietHoursStart,
+                        end: value,
+                      ),
                     ),
-                    onTap: () {
-                      // TODO: Show time picker
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Time picker coming soon')),
-                      );
-                    },
+                    trailing: const Icon(Icons.edit_outlined),
                   ),
                 ],
               ],
             ),
           ),
           const SizedBox(height: 24),
-
-          // Additional Options
           Text(
-            'Additional Options',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.vibration),
-                  title: const Text('Vibration'),
-                  trailing: Switch(
-                    value: true,
-                    onChanged: (value) {
-                      // TODO: Implement vibration toggle
-                    },
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.volume_up),
-                  title: const Text('Sound'),
-                  trailing: Switch(
-                    value: true,
-                    onChanged: (value) {
-                      // TODO: Implement sound toggle
-                    },
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.music_note),
-                  title: const Text('Notification Sound'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                  onTap: () {
-                    // TODO: Show sound picker
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Sound picker coming soon')),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Test Notification Button
-          ElevatedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Test notification sent!'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            },
-            icon: const Icon(Icons.send),
-            label: const Text('Send Test Notification'),
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
+            'Changes are saved automatically for this device. Device-specific push preferences are managed per login.',
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildNotificationTypeToggle(
-    BuildContext context,
-    WidgetRef ref,
-    NotificationType type,
-    String title,
-    String subtitle,
-    IconData icon,
-    NotificationSettings settings,
-  ) {
-    return SwitchListTile(
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Text(
+        title,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.bold,
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showTimePicker(
+    BuildContext context, {
+    required TimeOfDay initialTime,
+    required ValueChanged<TimeOfDay> onSelected,
+  }) async {
+    final result = await showTimePicker(
+      context: context,
+      initialTime: initialTime,
+    );
+    if (result != null) {
+      onSelected(result);
+    }
+  }
+}
+
+class _NotificationTypeTile extends ConsumerWidget {
+  const _NotificationTypeTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.type,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final NotificationType type;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(notificationSettingsProvider);
+    final notifier = ref.read(notificationSettingsProvider.notifier);
+
+    final enabled = settings.enabledTypes[type] ?? false;
+
+    return SwitchListTile.adaptive(
       title: Text(title),
       subtitle: Text(subtitle),
-      value: settings.enabledTypes[type] ?? true,
-      onChanged: (value) {
-        ref
-            .read(notificationSettingsProvider.notifier)
-            .toggleNotificationType(type, value);
-      },
       secondary: Icon(icon),
+      value: enabled,
+      onChanged: (value) => notifier.toggleNotificationType(type, value),
     );
   }
 }

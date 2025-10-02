@@ -245,13 +245,13 @@ class AcademicRepositoryCached {
 
   Future<Section> createSection(Map<String, dynamic> sectionData) async {
     try {
-      final section = await _apiService.createSection(sectionData);
-      
-      // Invalidate cache to force refresh
+      final response = await _apiService.createSection(sectionData);
+      final section = _parseSection(response);
+
       if (CacheService.isCachingEnabled()) {
         await CacheService.invalidateCache('sections');
       }
-      
+
       return section;
     } on DioException catch (e) {
       throw _handleDioError(e);
@@ -492,6 +492,26 @@ class AcademicRepositoryCached {
     return items
         .map((json) => Section.fromJson(Map<String, dynamic>.from(json)))
         .toList();
+  }
+
+  Section _parseSection(MapResponse response) {
+    final dynamic candidate = response.data['section'] ?? response.data['data'] ?? response.data;
+
+    if (candidate is List && candidate.isNotEmpty) {
+      final item = candidate.firstWhere(
+        (element) => element is Map,
+        orElse: () => null,
+      );
+      if (item is Map) {
+        return Section.fromJson(Map<String, dynamic>.from(item));
+      }
+    }
+
+    if (candidate is Map) {
+      return Section.fromJson(Map<String, dynamic>.from(candidate));
+    }
+
+    throw const FormatException('Invalid section response payload');
   }
 
   List<Subject> _parseSubjects(MapResponse response) {

@@ -17,9 +17,11 @@ import '../../features/dashboard/presentation/screens/admin_dashboard_complete.d
 import '../../features/admin/presentation/screens/admin_users_screen.dart';
 import '../../features/admin/presentation/screens/admin_departments_screen.dart';
 import '../../features/admin/presentation/screens/admin_timetable_screen.dart';
+import '../../features/admin/presentation/screens/admin_timetable_editor_screen.dart';
 import '../../features/admin/presentation/screens/admin_analytics_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/notifications/presentation/screens/notification_settings_screen.dart';
 import '../../features/workflow/presentation/screens/create_request_screen.dart'
     show CreateRequestScreen;
 import '../../features/workflow/presentation/screens/create_substitution_screen.dart';
@@ -170,6 +172,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'timetable',
             name: 'admin-timetable',
             builder: (context, state) => const AdminTimetableScreen(),
+            routes: [
+              GoRoute(
+                path: 'editor',
+                name: 'admin-timetable-editor',
+                builder: (context, state) {
+                  final extra = state.extra as Map<String, dynamic>?;
+                  return AdminTimetableEditorScreen(
+                    sectionId: extra?['sectionId'] as String?,
+                    sectionName: extra?['sectionName'] as String?,
+                    departmentId: extra?['departmentId'] as String?,
+                    year: extra?['year'] as int?,
+                  );
+                },
+              ),
+            ],
           ),
           GoRoute(
             path: 'analytics',
@@ -345,12 +362,6 @@ class ChangePasswordScreen extends StatelessWidget {
   const ChangePasswordScreen({super.key});
   @override
   Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Change Password')));
-}
-
-class NotificationSettingsScreen extends StatelessWidget {
-  const NotificationSettingsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Notification Settings')));
 }
 
 class SecuritySettingsScreen extends StatelessWidget {

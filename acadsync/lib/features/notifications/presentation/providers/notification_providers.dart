@@ -1,25 +1,36 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/models/notification_model.dart';
 
-// Placeholder providers for notifications
-// TODO: Implement actual notification providers when notification repository is ready
+import '../../../../core/models/notification_model.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../data/datasources/notification_api_service.dart';
+
+final notificationApiServiceProvider = Provider<NotificationApiService>((ref) {
+  return NotificationApiService(DioClient.instance);
+});
 
 /// All notifications provider
 final notificationsProvider = FutureProvider<List<NotificationModel>>((ref) async {
-  // TODO: Fetch from API
-  return _getMockNotifications();
+  final apiService = ref.watch(notificationApiServiceProvider);
+
+  try {
+    return await apiService.getNotifications(limit: 100);
+  } on DioException catch (error) {
+    throw Exception(_mapDioError(error));
+  }
 });
 
 /// Unread notifications provider
 final unreadNotificationsProvider = FutureProvider<List<NotificationModel>>((ref) async {
   final allNotifications = await ref.watch(notificationsProvider.future);
-  return allNotifications.where((n) => !n.isRead).toList();
+  return allNotifications.where((notification) => !notification.isRead).toList();
 });
 
 /// Unread count provider
 final unreadCountProvider = FutureProvider<int>((ref) async {
-  final unread = await ref.watch(unreadNotificationsProvider.future);
-  return unread.length;
+  final notifications = await ref.watch(notificationsProvider.future);
+  return notifications.where((notification) => !notification.isRead).length;
 });
 
 /// Notification settings provider
@@ -57,7 +68,7 @@ class NotificationSettingsNotifier extends StateNotifier<NotificationSettings> {
     // TODO: Save to backend
   }
 }
-
+ 
 /// Notification settings model
 class NotificationSettings {
   final bool pushNotificationsEnabled;
@@ -111,20 +122,6 @@ class NotificationSettings {
   }
 }
 
-/// TimeOfDay helper class
-class TimeOfDay {
-  final int hour;
-  final int minute;
-
-  TimeOfDay({required this.hour, required this.minute});
-
-  String format() {
-    final h = hour % 12 == 0 ? 12 : hour % 12;
-    final period = hour < 12 ? 'AM' : 'PM';
-    return '${h.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} $period';
-  }
-}
-
 /// Notification type enum
 enum NotificationType {
   substitution,
@@ -135,64 +132,15 @@ enum NotificationType {
   system,
 }
 
-/// Mock notifications for testing
-List<NotificationModel> _getMockNotifications() {
-  final now = DateTime.now();
-  return [
-    NotificationModel(
-      id: '1',
-      title: 'Substitution Approved',
-      message: 'Your substitution request for Period 3 has been approved',
-      type: 'substitution',
-      priority: 'high',
-      recipientId: 'user-1',
-      recipientType: 'user',
-      isRead: false,
-      createdAt: now.subtract(const Duration(hours: 1)),
-    ),
-    NotificationModel(
-      id: '2',
-      title: 'New Assignment',
-      message: 'Mathematics assignment has been uploaded',
-      type: 'file',
-      priority: 'medium',
-      recipientId: 'user-1',
-      recipientType: 'user',
-      isRead: false,
-      createdAt: now.subtract(const Duration(hours: 3)),
-    ),
-    NotificationModel(
-      id: '3',
-      title: 'Schedule Updated',
-      message: 'Your class schedule for tomorrow has been updated',
-      type: 'schedule',
-      priority: 'medium',
-      recipientId: 'user-1',
-      recipientType: 'user',
-      isRead: true,
-      createdAt: now.subtract(const Duration(days: 1)),
-    ),
-    NotificationModel(
-      id: '4',
-      title: 'Leave Request Approved',
-      message: 'Your leave request has been approved by HOD',
-      type: 'request',
-      priority: 'high',
-      recipientId: 'user-1',
-      recipientType: 'user',
-      isRead: true,
-      createdAt: now.subtract(const Duration(days: 2)),
-    ),
-    NotificationModel(
-      id: '5',
-      title: 'System Maintenance',
-      message: 'System will be under maintenance on Sunday 2 AM - 4 AM',
-      type: 'system',
-      priority: 'low',
-      recipientId: 'user-1',
-      recipientType: 'user',
-      isRead: false,
-      createdAt: now.subtract(const Duration(hours: 5)),
-    ),
-  ];
+ 
+String _mapDioError(DioException error) {
+  final response = error.response;
+  if (response != null) {
+    final data = response.data;
+    if (data is Map<String, dynamic>) {
+      return data['message'] as String? ?? 'Failed to load notifications.';
+    }
+  }
+
+  return error.message ?? 'Failed to load notifications.';
 }

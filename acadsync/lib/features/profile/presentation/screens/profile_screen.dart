@@ -26,10 +26,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final user = ref.watch(currentUserProvider);
+    final displayName = (user?.name ?? '').trim().isNotEmpty
+        ? (user?.name ?? '').trim()
+        : (user?.email ?? 'User').trim();
+    final avatarInitial = displayName.isNotEmpty
+        ? displayName.characters.first.toUpperCase()
+        : 'U';
     final biometricInfo = ref.watch(biometricProvider);
+
+    final goRouter = GoRouter.of(context);
+    final canPop = Navigator.of(context).canPop() || goRouter.canPop();
 
     return Scaffold(
       appBar: AppBar(
+        leading: canPop
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new),
+                onPressed: () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).maybePop();
+                  } else if (goRouter.canPop()) {
+                    goRouter.pop();
+                  }
+                },
+              )
+            : null,
         title: const Text('Profile'),
       ),
       body: ListView(
@@ -42,7 +63,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   radius: 48,
                   backgroundColor: theme.colorScheme.primary,
                   child: Text(
-                    user?.name.substring(0, 1).toUpperCase() ?? 'U',
+                    avatarInitial,
                     style: TextStyle(
                       color: theme.colorScheme.onPrimary,
                       fontSize: 28,
@@ -52,7 +73,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  user?.name ?? 'User',
+                  displayName,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),

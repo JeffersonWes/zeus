@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/department_model.dart';
 import '../../../academic/presentation/providers/academic_providers.dart';
@@ -407,8 +408,7 @@ class _AdminDepartmentsScreenState extends ConsumerState<AdminDepartmentsScreen>
   }
 
   void _showDepartmentSections(Department department) {
-    final sectionsAsync = ref.read(sectionsProvider(SectionFilters(departmentId: department.id)));
-    
+    final rootContext = context;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -418,65 +418,99 @@ class _AdminDepartmentsScreenState extends ConsumerState<AdminDepartmentsScreen>
         maxChildSize: 0.95,
         expand: false,
         builder: (context, scrollController) {
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      '${department.name} - Sections',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ],
+          return Consumer(
+            builder: (context, modalRef, _) {
+              final sectionsAsync = modalRef.watch(
+                sectionsProvider(
+                  SectionFilters(departmentId: department.id),
                 ),
-              ),
-              Expanded(
-                child: sectionsAsync.when(
-                  data: (sections) {
-                    if (sections.isEmpty) {
-                      return const Center(
-                        child: Text('No sections in this department'),
-                      );
-                    }
-                    
-                    return ListView.builder(
-                      controller: scrollController,
-                      padding: const EdgeInsets.all(16),
-                      itemCount: sections.length,
-                      itemBuilder: (context, index) {
-                        final section = sections[index];
-                        return Card(
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              child: Text('Y${section.year}'),
-                            ),
-                            title: Text(section.name),
-                            subtitle: Text('Year ${section.year}'),
-                            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              );
+
+              return Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          '${department.name} - Sections',
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: sectionsAsync.when(
+                      data: (sections) {
+                        if (sections.isEmpty) {
+                          return const Center(
+                            child: Text('No sections in this department'),
+                          );
+                        }
+
+                        return RefreshIndicator(
+                          onRefresh: () async {
+                            modalRef.invalidate(
+                              sectionsProvider(
+                                SectionFilters(departmentId: department.id),
+                              ),
+                            );
+                          },
+                          child: ListView.builder(
+                            controller: scrollController,
+                            padding: const EdgeInsets.all(16),
+                            itemCount: sections.length,
+                            itemBuilder: (context, index) {
+                              final section = sections[index];
+                              return Card(
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    child: Text('Y${section.year}'),
+                                  ),
+                                  title: Text(section.name),
+                                  subtitle: Text('Year ${section.year}'),
+                                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                                  onTap: () {
+                                    Navigator.of(context).pop();
+                                    Future.microtask(() {
+                                      if (!mounted) return;
+                                      GoRouter.of(rootContext).pushNamed(
+                                        'admin-timetable-editor',
+                                        extra: {
+                                          'sectionId': section.id,
+                                          'sectionName': section.name,
+                                          'departmentId': department.id,
+                                          'year': section.year,
+                                        },
+                                      );
+                                    });
+                                  },
+                                ),
+                              );
+                            },
                           ),
                         );
                       },
-                    );
-                  },
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (error, stack) => Center(
-                    child: Text('Error loading sections: $error'),
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (error, stack) => Center(
+                        child: Text('Error loading sections: $error'),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           );
         },
       ),

@@ -5,6 +5,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/notification_model.dart';
 import '../providers/notification_providers.dart';
 import '../widgets/notification_item.dart';
+import 'package:go_router/go_router.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -33,6 +34,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final notificationsAsync = ref.watch(notificationsProvider);
+    final notifications = notificationsAsync.asData?.value ?? const <NotificationModel>[];
+    final unreadCount = notifications.where((notification) => !notification.isRead).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -40,9 +43,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
-            onPressed: () {
-              Navigator.pushNamed(context, '/notification-settings');
-            },
+            onPressed: () => GoRouter.of(context).push('/settings/notifications'),
             tooltip: 'Settings',
           ),
           PopupMenuButton<String>(
@@ -86,23 +87,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                 children: [
                   const Text('All'),
                   const SizedBox(width: 8),
-                  ref.watch(notificationsProvider).whenOrNull(
-                        data: (notifications) => Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '${notifications.length}',
-                            style: TextStyle(
-                              color: theme.colorScheme.onPrimary,
-                              fontSize: 12,
-                            ),
-                          ),
+                  if (notifications.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '${notifications.length}',
+                        style: TextStyle(
+                          color: theme.colorScheme.onPrimary,
+                          fontSize: 12,
                         ),
-                      ) ??
-                      const SizedBox(),
+                      ),
+                    )
+                  else
+                    const SizedBox(),
                 ],
               ),
             ),
@@ -112,25 +113,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                 children: [
                   const Text('Unread'),
                   const SizedBox(width: 8),
-                  ref.watch(unreadCountProvider).whenOrNull(
-                        data: (count) => count > 0
-                            ? Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: Colors.red,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '$count',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              )
-                            : const SizedBox(),
-                      ) ??
-                      const SizedBox(),
+                  if (unreadCount > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.red,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '$unreadCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox(),
                 ],
               ),
             ),

@@ -300,13 +300,13 @@ class _AcademicApiService implements AcademicApiService {
   }
 
   @override
-  Future<Section> createSection(Map<String, dynamic> sectionData) async {
+  Future<MapResponse> createSection(Map<String, dynamic> sectionData) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(sectionData);
-    final _options = _setStreamType<Section>(Options(
+    final _options = _setStreamType<MapResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -323,9 +323,9 @@ class _AcademicApiService implements AcademicApiService {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late Section _value;
+    late MapResponse _value;
     try {
-      _value = Section.fromJson(_result.data!);
+      _value = MapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

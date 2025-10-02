@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/models/section_model.dart';
 import '../../../academic/presentation/providers/academic_providers.dart';
+import '../widgets/create_section_sheet.dart';
 
 class AdminTimetableScreen extends ConsumerStatefulWidget {
   const AdminTimetableScreen({super.key});
@@ -22,13 +25,6 @@ class _AdminTimetableScreenState extends ConsumerState<AdminTimetableScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Timetable Management'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: _showCreateTimetableDialog,
-            tooltip: 'Generate Timetable',
-          ),
-        ],
       ),
       body: Column(
         children: [
@@ -133,6 +129,45 @@ class _AdminTimetableScreenState extends ConsumerState<AdminTimetableScreen> {
           ),
         ],
       ),
+      floatingActionButton: _selectedDepartmentId == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _showCreateSectionSheet(
+                departmentId: _selectedDepartmentId!,
+                year: _selectedYear,
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text('Create Section'),
+            ),
+    );
+  }
+
+  void _showCreateSectionSheet({required String departmentId, required int year}) {
+    final rootContext = context;
+    final filters = SectionFilters(
+      departmentId: departmentId,
+      year: year.toString(),
+    );
+
+    showModalBottomSheet(
+      context: rootContext,
+      isScrollControlled: true,
+      builder: (modalContext) => FractionallySizedBox(
+        heightFactor: 0.9,
+        child: AdminCreateSectionSheet(
+          departmentId: departmentId,
+          initialYear: year,
+          onCreated: () {
+            Navigator.of(modalContext).pop();
+            ref.invalidate(sectionsProvider(filters));
+            ScaffoldMessenger.of(rootContext).showSnackBar(
+              const SnackBar(
+                content: Text('Section created successfully'),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -156,9 +191,12 @@ class _AdminTimetableScreenState extends ConsumerState<AdminTimetableScreen> {
                 const Text('No sections found'),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
-                  onPressed: () {
-                    // TODO: Navigate to create section
-                  },
+                  onPressed: _selectedDepartmentId == null
+                      ? null
+                      : () => _showCreateSectionSheet(
+                            departmentId: _selectedDepartmentId!,
+                            year: _selectedYear,
+                          ),
                   icon: const Icon(Icons.add),
                   label: const Text('Create Section'),
                 ),
@@ -186,7 +224,7 @@ class _AdminTimetableScreenState extends ConsumerState<AdminTimetableScreen> {
                 subtitle: Text('Year ${section.year}'),
                 trailing: IconButton(
                   icon: const Icon(Icons.edit),
-                  onPressed: () => _showEditTimetableDialog(section.id, section.name),
+                  onPressed: () => _openTimetableEditor(section),
                 ),
                 children: [
                   Padding(
@@ -208,15 +246,9 @@ class _AdminTimetableScreenState extends ConsumerState<AdminTimetableScreen> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             TextButton.icon(
-                              onPressed: () => _showEditTimetableDialog(section.id, section.name),
+                              onPressed: () => _openTimetableEditor(section),
                               icon: const Icon(Icons.edit),
-                              label: const Text('Edit Timetable'),
-                            ),
-                            const SizedBox(width: 8),
-                            ElevatedButton.icon(
-                              onPressed: () => _generateTimetable(section.id),
-                              icon: const Icon(Icons.auto_awesome),
-                              label: const Text('Auto Generate'),
+                              label: const Text('Manage Timetable'),
                             ),
                           ],
                         ),
@@ -300,91 +332,19 @@ class _AdminTimetableScreenState extends ConsumerState<AdminTimetableScreen> {
     );
   }
 
-  void _showCreateTimetableDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Generate Timetable'),
-        content: const Text(
-          'This will generate a new timetable for the selected department and year. '
-          'Existing timetables will be overwritten.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Timetable generation started'),
-                  backgroundColor: Colors.green,
-                ),
-              );
-            },
-            child: const Text('Generate'),
-          ),
-        ],
-      ),
-    );
-  }
+  void _openTimetableEditor(Section section) {
+    if (!mounted) {
+      return;
+    }
 
-  void _showEditTimetableDialog(String sectionId, String sectionName) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Edit Timetable - $sectionName'),
-        content: const Text(
-          'Timetable editor will be opened here. '
-          'You can add, edit, or remove periods for each day.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              // TODO: Navigate to timetable editor
-            },
-            child: const Text('Open Editor'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _generateTimetable(String sectionId) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Auto Generate Timetable'),
-        content: const Text(
-          'This will automatically generate an optimized timetable based on '
-          'available teachers, subjects, and constraints.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Auto-generating timetable...'),
-                  backgroundColor: Colors.blue,
-                ),
-              );
-            },
-            child: const Text('Generate'),
-          ),
-        ],
-      ),
+    context.pushNamed(
+      'admin-timetable-editor',
+      extra: {
+        'sectionId': section.id,
+        'sectionName': section.name,
+        'departmentId': _selectedDepartmentId,
+        'year': _selectedYear,
+      },
     );
   }
 }

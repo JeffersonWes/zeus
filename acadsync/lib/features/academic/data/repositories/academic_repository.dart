@@ -89,7 +89,8 @@ class AcademicRepository {
 
   Future<Section> createSection(Map<String, dynamic> sectionData) async {
     try {
-      return await _apiService.createSection(sectionData);
+      final response = await _apiService.createSection(sectionData);
+      return _parseSection(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -194,6 +195,26 @@ class AcademicRepository {
     return items
         .map((json) => Section.fromJson(Map<String, dynamic>.from(json)))
         .toList();
+  }
+
+  Section _parseSection(MapResponse response) {
+    final dynamic candidate = response.data['section'] ?? response.data['data'] ?? response.data;
+
+    if (candidate is List && candidate.isNotEmpty) {
+      final item = candidate.firstWhere(
+        (element) => element is Map,
+        orElse: () => null,
+      );
+      if (item is Map) {
+        return Section.fromJson(Map<String, dynamic>.from(item));
+      }
+    }
+
+    if (candidate is Map) {
+      return Section.fromJson(Map<String, dynamic>.from(candidate));
+    }
+
+    throw const FormatException('Invalid section response payload');
   }
 
   List<Subject> _parseSubjects(MapResponse response) {

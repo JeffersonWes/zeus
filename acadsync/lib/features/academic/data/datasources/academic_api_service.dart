@@ -49,7 +49,7 @@ abstract class AcademicApiService {
   Future<ListMapResponse> getSectionStudents(@Path('id') String sectionId);
 
   @POST(ApiConstants.sections)
-  Future<Section> createSection(@Body() Map<String, dynamic> sectionData);
+  Future<MapResponse> createSection(@Body() Map<String, dynamic> sectionData);
 
   @PUT('${ApiConstants.sections}/{id}')
   Future<Section> updateSection(
