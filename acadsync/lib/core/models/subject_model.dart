@@ -9,7 +9,7 @@ class Subject extends Equatable {
   final String name;
   final String code;
   final String departmentId;
-  final String departmentName;
+  final String? departmentName;
   final String year;
   final String semester;
   final int credits;
@@ -24,7 +24,7 @@ class Subject extends Equatable {
     required this.name,
     required this.code,
     required this.departmentId,
-    required this.departmentName,
+    this.departmentName,
     required this.year,
     required this.semester,
     required this.credits,
@@ -35,7 +35,23 @@ class Subject extends Equatable {
     this.updatedAt,
   });
 
-  factory Subject.fromJson(Map<String, dynamic> json) => _$SubjectFromJson(json);
+  factory Subject.fromJson(Map<String, dynamic> json) {
+    final normalized = Map<String, dynamic>.from(json);
+
+    final yearValue = normalized['year'];
+    if (yearValue is int) {
+      normalized['year'] = yearValue.toString();
+    }
+
+    final semesterValue = normalized['semester'];
+    if (semesterValue is int) {
+      normalized['semester'] = semesterValue.toString();
+    }
+
+    normalized['type'] = (normalized['type'] ?? 'theory').toString();
+
+    return _$SubjectFromJson(normalized);
+  }
   Map<String, dynamic> toJson() => _$SubjectToJson(this);
 
   Subject copyWith({

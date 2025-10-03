@@ -16,7 +16,7 @@ Subject _$SubjectFromJson(Map<String, dynamic> json) => $checkedCreate(
           code: $checkedConvert('code', (v) => v as String),
           departmentId: $checkedConvert('department_id', (v) => v as String),
           departmentName:
-              $checkedConvert('department_name', (v) => v as String),
+              $checkedConvert('department_name', (v) => v as String?),
           year: $checkedConvert('year', (v) => v as String),
           semester: $checkedConvert('semester', (v) => v as String),
           credits: $checkedConvert('credits', (v) => (v as num).toInt()),

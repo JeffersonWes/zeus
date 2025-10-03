@@ -19,6 +19,7 @@ import '../../features/admin/presentation/screens/admin_departments_screen.dart'
 import '../../features/admin/presentation/screens/admin_timetable_screen.dart';
 import '../../features/admin/presentation/screens/admin_timetable_editor_screen.dart';
 import '../../features/admin/presentation/screens/admin_analytics_screen.dart';
+import '../../features/admin/presentation/screens/admin_subjects_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/notifications/presentation/screens/notification_settings_screen.dart';
@@ -192,6 +193,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'analytics',
             name: 'admin-analytics',
             builder: (context, state) => const AdminAnalyticsScreen(),
+          ),
+          GoRoute(
+            path: 'subjects',
+            name: 'admin-subjects',
+            builder: (context, state) => const AdminSubjectsScreen(),
           ),
         ],
       ),

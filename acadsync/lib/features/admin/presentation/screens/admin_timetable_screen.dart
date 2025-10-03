@@ -5,6 +5,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/section_model.dart';
 import '../../../academic/presentation/providers/academic_providers.dart';
 import '../widgets/create_section_sheet.dart';
+import '../widgets/subject_manager_sheet.dart';
 
 class AdminTimetableScreen extends ConsumerStatefulWidget {
   const AdminTimetableScreen({super.key});
@@ -101,6 +102,20 @@ class _AdminTimetableScreenState extends ConsumerState<AdminTimetableScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: const Text('Manage Subjects'),
+                    onPressed: _selectedDepartmentId == null
+                        ? null
+                        : () => _openSubjectManager(
+                              departmentId: _selectedDepartmentId!,
+                              year: _selectedYear,
+                            ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -139,6 +154,37 @@ class _AdminTimetableScreenState extends ConsumerState<AdminTimetableScreen> {
               icon: const Icon(Icons.add),
               label: const Text('Create Section'),
             ),
+    );
+  }
+
+  Future<void> _openSubjectManager({required String departmentId, required int year}) async {
+    final filters = SubjectFilters(
+      departmentId: departmentId,
+      year: year.toString(),
+    );
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return FractionallySizedBox(
+          heightFactor: 0.9,
+          child: AdminSubjectManagerSheet(
+            filters: filters,
+            departmentId: departmentId,
+            year: year,
+            onChanged: () {
+              ref.invalidate(subjectsProvider(filters));
+              ref.invalidate(sectionsProvider(
+                SectionFilters(
+                  departmentId: departmentId,
+                  year: year.toString(),
+                ),
+              ));
+            },
+          ),
+        );
+      },
     );
   }
 

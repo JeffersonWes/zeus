@@ -29,29 +29,51 @@ class ListMapResponse {
 
   ListMapResponse({required this.data});
 
+  /// Creates a `ListMapResponse` from various backend payload shapes.
+  ///
+  /// Accepted formats:
+  /// - `{ "success": true, "data": [...] }`
+  /// - `{ "data": [...] }`
+  /// - a raw list `[...]`
+  /// - a single map `{...}`
   factory ListMapResponse.fromJson(dynamic json) {
-    if (json is Map<String, dynamic> && json.containsKey('data') && json.containsKey('success')) {
-      // Handle backend response format with 'success' and 'data' fields
-      final data = json['data'];
-      if (data is List) {
+    if (json is Map<String, dynamic>) {
+      final dynamic payload = json.containsKey('data') ? json['data'] : json;
+
+      if (payload is List) {
         return ListMapResponse(
-          data: data.map((e) => e as Map<String, dynamic>).toList(),
+          data: payload
+              .whereType<Map>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList(),
         );
-      } else if (data is Map<String, dynamic>) {
-        return ListMapResponse(data: [data]);
-      } else {
-        return ListMapResponse(data: []);
       }
-    } else if (json is List) {
-      return ListMapResponse(
-        data: json.map((e) => e as Map<String, dynamic>).toList(),
-      );
-    } else if (json is Map<String, dynamic>) {
-      // Handle case where API returns a single object instead of array
-      return ListMapResponse(data: [json]);
-    } else {
-      return ListMapResponse(data: []);
+
+      if (payload is Map) {
+        return ListMapResponse(
+          data: [Map<String, dynamic>.from(payload)],
+        );
+      }
+
+      return ListMapResponse(data: const []);
     }
+
+    if (json is List) {
+      return ListMapResponse(
+        data: json
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList(),
+      );
+    }
+
+    if (json is Map) {
+      return ListMapResponse(
+        data: [Map<String, dynamic>.from(json.cast<String, dynamic>())],
+      );
+    }
+
+    return ListMapResponse(data: const []);
   }
 
   List<Map<String, dynamic>> toJson() => data;

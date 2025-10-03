@@ -49,13 +49,19 @@ class DioClient {
 class ResponseNormalizerInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    // If response data is a List and the endpoint expects a Map (for Retrofit compatibility),
-    // we need to keep it as-is since ListMapResponse.fromJson can handle both
-    // But we need to ensure Retrofit can process it correctly
-    
-    // For endpoints that return arrays directly, we don't wrap them
-    // The ListMapResponse.fromJson already handles List inputs
-    
+    final data = response.data;
+
+    if (data is List) {
+      final isListOfMaps = data.isEmpty || data.first is Map;
+
+      if (isListOfMaps) {
+        response.data = {
+          'success': true,
+          'data': data,
+        };
+      }
+    }
+
     handler.next(response);
   }
 }

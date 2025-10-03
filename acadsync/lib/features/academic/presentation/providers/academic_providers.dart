@@ -70,6 +70,11 @@ final subjectByIdProvider = FutureProvider.family<Subject, String>((ref, subject
   return repository.getSubjectById(subjectId);
 });
 
+final subjectNotifierProvider = StateNotifierProvider<SubjectNotifier, SubjectManagementState>((ref) {
+  final repository = ref.watch(academicRepositoryProvider);
+  return SubjectNotifier(repository, ref);
+});
+
 // Filter Classes
 class SectionFilters {
   final String? departmentId;
@@ -93,6 +98,148 @@ class SectionFilters {
 
   @override
   int get hashCode => departmentId.hashCode ^ year.hashCode ^ semester.hashCode;
+}
+
+class SubjectNotifier extends StateNotifier<SubjectManagementState> {
+  final AcademicRepository _repository;
+  final Ref _ref;
+
+  SubjectNotifier(this._repository, this._ref) : super(const SubjectManagementState());
+
+  Future<void> createSubject({
+    required String name,
+    required String code,
+    required String departmentId,
+    required int year,
+    required int semester,
+    required int credits,
+    SubjectFilters? filters,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null, successMessage: null);
+
+    try {
+      final payload = <String, dynamic>{
+        'name': name,
+        'code': code,
+        'department_id': departmentId,
+        'year': year,
+        'semester': semester,
+        'credits': credits,
+      };
+
+      await _repository.createSubject(payload);
+
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Subject created successfully',
+      );
+
+      if (filters != null) {
+        _ref.invalidate(subjectsProvider(filters));
+      }
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  Future<void> updateSubject({
+    required String id,
+    required String name,
+    required String code,
+    required String departmentId,
+    required int year,
+    required int semester,
+    required int credits,
+    SubjectFilters? filters,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null, successMessage: null);
+
+    try {
+      final payload = <String, dynamic>{
+        'name': name,
+        'code': code,
+        'department_id': departmentId,
+        'year': year,
+        'semester': semester,
+        'credits': credits,
+      };
+
+      await _repository.updateSubject(id, payload);
+
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Subject updated successfully',
+      );
+
+      if (filters != null) {
+        _ref.invalidate(subjectsProvider(filters));
+      }
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  Future<void> deleteSubject({
+    required String id,
+    SubjectFilters? filters,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null, successMessage: null);
+
+    try {
+      await _repository.deleteSubject(id);
+
+      state = state.copyWith(
+        isLoading: false,
+        successMessage: 'Subject deleted successfully',
+      );
+
+      if (filters != null) {
+        _ref.invalidate(subjectsProvider(filters));
+      }
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  void clearMessages() {
+    state = state.copyWith(
+      successMessage: null,
+      error: null,
+    );
+  }
+}
+
+class SubjectManagementState {
+  final bool isLoading;
+  final String? error;
+  final String? successMessage;
+
+  const SubjectManagementState({
+    this.isLoading = false,
+    this.error,
+    this.successMessage,
+  });
+
+  SubjectManagementState copyWith({
+    bool? isLoading,
+    String? error,
+    String? successMessage,
+  }) {
+    return SubjectManagementState(
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+      successMessage: successMessage,
+    );
+  }
 }
 
 class SubjectFilters {

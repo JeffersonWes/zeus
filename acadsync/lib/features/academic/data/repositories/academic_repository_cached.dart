@@ -495,7 +495,9 @@ class AcademicRepositoryCached {
   }
 
   Section _parseSection(MapResponse response) {
-    final dynamic candidate = response.data['section'] ?? response.data['data'] ?? response.data;
+    dynamic candidate = response.data['section'] ?? response.data['data'];
+
+    candidate ??= response.data;
 
     if (candidate is List && candidate.isNotEmpty) {
       final item = candidate.firstWhere(
