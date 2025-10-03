@@ -234,8 +234,17 @@ class _AdminCreateSectionSheetState extends ConsumerState<AdminCreateSectionShee
         _isSubmitting = false;
         _error = null;
       });
-      widget.onCreated();
-    } catch (error) {
+      try {
+        widget.onCreated();
+      } catch (callbackError, stackTrace) {
+        debugPrint('AdminCreateSectionSheet onCreated callback failed: $callbackError');
+        debugPrintStack(stackTrace: stackTrace);
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+      }
+      return;
+    } catch (error, stackTrace) {
       if (!mounted) return;
 
       if (error is FormatException) {
@@ -243,12 +252,30 @@ class _AdminCreateSectionSheetState extends ConsumerState<AdminCreateSectionShee
           _isSubmitting = false;
           _error = null;
         });
-        widget.onCreated();
+        debugPrint('AdminCreateSectionSheet parse fallback: ${error.message}');
+        try {
+          widget.onCreated();
+        } catch (callbackError, stackTrace) {
+          debugPrint('AdminCreateSectionSheet onCreated callback failed after FormatException: $callbackError');
+          debugPrintStack(stackTrace: stackTrace);
+          if (mounted) {
+            Navigator.of(context).pop();
+          }
+        }
         return;
       }
 
+      debugPrint('AdminCreateSectionSheet create error: $error (${error.runtimeType})');
+      debugPrintStack(stackTrace: stackTrace);
+
+      final message = error is String && error.trim().isEmpty
+          ? null
+          : error.toString().trim().isEmpty
+              ? null
+              : error.toString().trim();
+
       setState(() {
-        _error = error.toString().isEmpty ? 'An unexpected error occurred. Please try again.' : error.toString();
+        _error = message ?? 'An unexpected error occurred. Please try again.';
         _isSubmitting = false;
       });
     }

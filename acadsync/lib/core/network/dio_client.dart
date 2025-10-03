@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
@@ -50,6 +52,19 @@ class ResponseNormalizerInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     final data = response.data;
+
+    if (data is String) {
+      final trimmed = data.trim();
+
+      if ((trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+          (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
+        try {
+          response.data = jsonDecode(trimmed);
+        } catch (_) {
+          // Ignore parse failures and leave as-is
+        }
+      }
+    }
 
     if (data is List) {
       final isListOfMaps = data.isEmpty || data.first is Map;

@@ -1,5 +1,6 @@
 import 'package:acadsync/core/models/api_response_models.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../../../../core/models/department_model.dart';
 import '../../../../core/models/section_model.dart';
 import '../../../../core/models/subject_model.dart';
@@ -90,8 +91,10 @@ class AcademicRepository {
   Future<Section> createSection(Map<String, dynamic> sectionData) async {
     try {
       final response = await _apiService.createSection(sectionData);
+      debugPrint('AcademicRepository.createSection response: ${response.data}');
       return _parseSection(response);
     } on DioException catch (e) {
+      debugPrint('AcademicRepository.createSection DioException: ${e.message} (status: ${e.response?.statusCode}) data: ${e.response?.data} error: ${e.error})');
       throw _handleDioError(e);
     }
   }
@@ -247,6 +250,7 @@ class AcademicRepository {
   }
 
   String _handleDioError(DioException error) {
+    debugPrint('AcademicRepository._handleDioError type=${error.type} status=${error.response?.statusCode} data=${error.response?.data} error=${error.error}');
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
