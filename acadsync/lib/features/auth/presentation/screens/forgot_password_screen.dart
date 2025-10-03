@@ -7,7 +7,24 @@ import '../providers/auth_provider.dart';
 import '../widgets/custom_text_field.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  const ForgotPasswordScreen({super.key, this.prefillEmail});
+
+  final String? prefillEmail;
+
+  factory ForgotPasswordScreen.fromState(GoRouterState state) {
+    String? prefillEmail;
+    final extra = state.extra;
+    if (extra is Map<String, dynamic>) {
+      final candidate = extra['prefillEmail'];
+      if (candidate is String && candidate.trim().isNotEmpty) {
+        prefillEmail = candidate.trim();
+      }
+    } else if (extra is String && extra.trim().isNotEmpty) {
+      prefillEmail = extra.trim();
+    }
+
+    return ForgotPasswordScreen(prefillEmail: prefillEmail);
+  }
 
   @override
   ConsumerState<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
@@ -16,11 +33,29 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+  final _emailFocusNode = FocusNode();
 
   bool _isSubmitting = false;
 
   @override
+  void initState() {
+    super.initState();
+    final email = widget.prefillEmail?.trim();
+    if (email != null && email.isNotEmpty) {
+      _emailController.text = email;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_emailController.text.isEmpty) {
+        _emailFocusNode.requestFocus();
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    _emailFocusNode.dispose();
     _emailController.dispose();
     super.dispose();
   }
@@ -108,6 +143,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 const SizedBox(height: 32),
                 CustomTextField(
                   controller: _emailController,
+                  focusNode: _emailFocusNode,
                   label: 'Email',
                   hint: 'Enter your email address',
                   keyboardType: TextInputType.emailAddress,

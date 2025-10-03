@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../admin/presentation/screens/admin_academics_screen.dart';
 import '../../../admin/presentation/providers/user_management_providers.dart';
 import '../../../academic/presentation/providers/academic_providers.dart';
 import '../widgets/dashboard_card.dart';
@@ -87,8 +88,8 @@ class _AdminDashboardCompleteState extends ConsumerState<AdminDashboardComplete>
             label: 'Users',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.business),
-            label: 'Departments',
+            icon: Icon(Icons.school),
+            label: 'Academics',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.schedule),
@@ -209,7 +210,7 @@ class _AdminDashboardCompleteState extends ConsumerState<AdminDashboardComplete>
                   ),
                 ),
                 TextButton(
-                  onPressed: () => context.go('/admin-dashboard/departments'),
+                  onPressed: () => context.go('/admin-dashboard/academics?tab=0'),
                   child: const Text('View All'),
                 ),
               ],
@@ -250,10 +251,10 @@ class _AdminDashboardCompleteState extends ConsumerState<AdminDashboardComplete>
             const SizedBox(width: 12),
             Expanded(
               child: QuickActionButton(
-                icon: Icons.business_center,
-                label: 'Departments',
+                icon: Icons.school,
+                label: 'Academics Hub',
                 color: Colors.green,
-                onTap: () => context.go('/admin-dashboard/departments'),
+                onTap: () => context.go('/admin-dashboard/academics?tab=0'),
               ),
             ),
           ],
@@ -322,7 +323,7 @@ class _AdminDashboardCompleteState extends ConsumerState<AdminDashboardComplete>
             stats['departments']?.toString() ?? '0',
             Icons.business,
             Colors.purple,
-            () => context.go('/admin-dashboard/departments'),
+            () => context.go('/admin-dashboard/academics?tab=0'),
           ),
         ],
       ),
@@ -404,7 +405,7 @@ class _AdminDashboardCompleteState extends ConsumerState<AdminDashboardComplete>
                   ),
                   const SizedBox(height: 8),
                   ElevatedButton(
-                    onPressed: () => context.go('/admin-dashboard/departments'),
+                    onPressed: () => context.go('/admin-dashboard/academics?tab=0'),
                     child: const Text('Add Department'),
                   ),
                 ],
@@ -424,7 +425,7 @@ class _AdminDashboardCompleteState extends ConsumerState<AdminDashboardComplete>
                 width: 200,
                 margin: const EdgeInsets.only(right: 12),
                 child: DashboardCard(
-                  onTap: () => context.go('/admin-dashboard/departments'),
+                  onTap: () => context.go('/admin-dashboard/academics?tab=0'),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -565,7 +566,7 @@ class _AdminDashboardCompleteState extends ConsumerState<AdminDashboardComplete>
       case 1:
         return _buildUsersTab();
       case 2:
-        return _buildDepartmentsTab();
+        return _buildAcademicsTab();
       case 3:
         return _buildTimetableTab();
       case 4:
@@ -609,38 +610,8 @@ class _AdminDashboardCompleteState extends ConsumerState<AdminDashboardComplete>
     );
   }
 
-  Widget _buildDepartmentsTab() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.business,
-            size: 64,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Department Management',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Manage departments and sections',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: () => context.go('/admin-dashboard/departments'),
-            child: const Text('Go to Department Management'),
-          ),
-        ],
-      ),
-    );
+  Widget _buildAcademicsTab() {
+    return const AdminAcademicsScreen();
   }
 
   Widget _buildTimetableTab() {

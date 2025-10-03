@@ -15,11 +15,14 @@ import '../../features/dashboard/presentation/screens/student_files_screen.dart'
 import '../../features/dashboard/presentation/screens/teacher_dashboard.dart';
 import '../../features/dashboard/presentation/screens/admin_dashboard_complete.dart';
 import '../../features/admin/presentation/screens/admin_users_screen.dart';
+import '../../features/admin/presentation/screens/admin_academics_screen.dart';
 import '../../features/admin/presentation/screens/admin_departments_screen.dart';
+import '../../features/admin/presentation/screens/admin_periods_screen.dart';
 import '../../features/admin/presentation/screens/admin_timetable_screen.dart';
 import '../../features/admin/presentation/screens/admin_timetable_editor_screen.dart';
 import '../../features/admin/presentation/screens/admin_analytics_screen.dart';
 import '../../features/admin/presentation/screens/admin_subjects_screen.dart';
+import '../../features/admin/presentation/screens/admin_sections_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/notifications/presentation/screens/notification_settings_screen.dart';
@@ -94,7 +97,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/forgot-password',
         name: 'forgot-password',
-        builder: (context, state) => const ForgotPasswordScreen(),
+        builder: (context, state) {
+          String? prefillEmail;
+          final extra = state.extra;
+          if (extra is Map<String, dynamic>) {
+            final candidate = extra['prefillEmail'];
+            if (candidate is String && candidate.trim().isNotEmpty) {
+              prefillEmail = candidate.trim();
+            }
+          } else if (extra is String && extra.trim().isNotEmpty) {
+            prefillEmail = extra.trim();
+          }
+
+          return ForgotPasswordScreen(prefillEmail: prefillEmail);
+        },
       ),
 
       // Dashboard Routes
@@ -165,9 +181,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const AdminUsersScreen(),
           ),
           GoRoute(
+            path: 'academics',
+            name: 'admin-academics',
+            builder: (context, state) {
+              final tabParam = state.uri.queryParameters['tab'];
+              final initialTab = int.tryParse(tabParam ?? '') ?? 0;
+              return Scaffold(
+                appBar: AppBar(
+                  title: const Text('Academics Hub'),
+                ),
+                body: AdminAcademicsScreen(initialTab: initialTab),
+              );
+            },
+            routes: [
+              GoRoute(
+                path: 'sections',
+                name: 'admin-academics-sections',
+                builder: (context, state) => const AdminSectionsScreen(),
+              ),
+              GoRoute(
+                path: 'periods',
+                name: 'admin-academics-periods',
+                builder: (context, state) => const AdminPeriodsScreen(),
+              ),
+            ],
+          ),
+          GoRoute(
             path: 'departments',
             name: 'admin-departments',
             builder: (context, state) => const AdminDepartmentsScreen(),
+          ),
+          GoRoute(
+            path: 'sections',
+            name: 'admin-sections',
+            builder: (context, state) => const AdminSectionsScreen(),
+          ),
+          GoRoute(
+            path: 'periods',
+            name: 'admin-periods',
+            builder: (context, state) => const AdminPeriodsScreen(),
           ),
           GoRoute(
             path: 'timetable',
