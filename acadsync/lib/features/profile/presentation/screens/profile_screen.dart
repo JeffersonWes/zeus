@@ -144,6 +144,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 24),
           Card(
             child: ListTile(
+              leading: const Icon(Icons.lock_reset),
+              title: const Text('Forgot password'),
+              subtitle: const Text('Send reset instructions to your email'),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () {
+                final email = user?.email.trim();
+                final extras = email != null && email.isNotEmpty
+                    ? {'prefillEmail': email}
+                    : null;
+                context.push('/forgot-password', extra: extras);
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+          Card(
+            child: ListTile(
               leading: const Icon(Icons.logout),
               title: const Text('Log out'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
